@@ -104,11 +104,12 @@ nav.main a:hover{background:var(--bg2)}
 @media (prefers-color-scheme: dark){.hero{background:#12325E}.hero h1{color:#fff}.hero p.lede{color:#C3D7EF}.hero-art{background:#182635}}
 .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.jingle{margin-top:22px;background:rgba(255,255,255,.65);border-radius:14px;padding:12px 14px}
-.jingle b{display:block;margin-bottom:6px;color:#16324F}
-.jingle .jrow{display:flex;align-items:center;gap:10px;margin-top:6px}
-.jingle .jrow span{font-weight:700;min-width:70px;color:#16324F}
-.jingle audio{flex:1;height:36px;min-width:0}
+.jingle{margin-top:22px;background:rgba(255,255,255,.65);border-radius:14px;padding:12px 14px;max-width:100%;box-sizing:border-box;overflow:hidden}
+.hero .wrap>*{min-width:0}
+.jingle b{display:block;margin-bottom:6px;color:#16324F;overflow-wrap:break-word}
+.jingle .jrow{display:flex;align-items:center;gap:10px;margin-top:6px;max-width:100%}
+.jingle .jrow span{font-weight:700;flex:0 1 auto;min-width:0;color:#16324F}
+.jingle audio{flex:1 1 auto;height:36px;min-width:0;width:100%}
 @media (prefers-color-scheme: dark){.jingle{background:rgba(255,255,255,.08)}.jingle b,.jingle .jrow span{color:#fff}}
 .stat{background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:10px 14px;min-width:104px}
 .stat b{display:block;font-family:"Nunito",sans-serif;font-size:1.25rem;color:#16324F;line-height:1}
