@@ -27,6 +27,8 @@ a{color:var(--green)}
 header.finder{background:linear-gradient(135deg,var(--green) 0%,var(--green-dark) 100%);color:#FFFDF4;padding:22px 0 26px;border-bottom:4px solid var(--gold)}
 .backlink{display:inline-block;color:var(--gold-soft);font-weight:700;text-decoration:none;font-size:.95rem;min-height:44px;padding:10px 4px}
 .backlink:hover{text-decoration:underline;color:#fff}
+.freecta{display:inline-block;margin:14px 0 0 12px;vertical-align:top;background:linear-gradient(135deg,var(--gold),#B8860B);color:#231A04;font-weight:900;text-decoration:none;font-size:.98rem;padding:11px 18px;border-radius:999px;min-height:44px}
+.freecta:hover{text-decoration:underline}
 .sitename{font-family:Georgia,"Times New Roman",serif;font-size:1.45rem;font-weight:700;letter-spacing:0;text-transform:none;color:#FFF9EB;margin-top:2px}
 header.finder h1{font-size:2.05rem;font-weight:900;color:#fff;margin:4px 0 8px}
 .explainer{font-size:1.05rem;color:#F3EDD3;max-width:660px;margin:0}
@@ -106,6 +108,7 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding:20px 0 40px;colo
       <button type="button" id="langEn">EN</button>
       <button type="button" id="langEs">ES</button>
     </div>
+    <a class="freecta" id="freeLink" href="index.html#/downloads">🎁 Free downloads — start here →</a>
   </div>
 </header>
 
@@ -167,6 +170,7 @@ var I18N = {
     foot:"This finder takes no payments. Downloads check out securely on Beacons; gift picks open the store's own page.",
     ad:"Some gift-pick links are affiliate links — if you buy through one, Chris may earn a commission at no extra cost to you. #ad",
     none:"Nothing matched that — yet.", noneSub:"Try a different word (both languages work), or ask us — new items land every week.",
+    free:"🎁 Free downloads — start here →",
     title:"Find a Form / Gift Finder — DeWitt Printables"},
   es: {back:"← Volver a la tienda", h1:"Encuentra un formulario — o el regalo perfecto",
     sub:"Busca cada descarga y cada recomendación de regalo de la tienda, en inglés o español. El Buscador te lleva al artículo — el pago se hace en su propia página.",
@@ -182,6 +186,7 @@ var I18N = {
     foot:"Este buscador no procesa pagos. Las descargas se pagan de forma segura en Beacons; los regalos abren la página de su tienda.",
     ad:"Algunos enlaces de regalos son de afiliado — si compras a través de uno, Chris puede ganar una comisión sin costo extra para ti. #ad",
     none:"Nada coincidió con eso — todavía.", noneSub:"Prueba otra palabra (ambos idiomas funcionan), o pregúntanos — cada semana llegan artículos nuevos.",
+    free:"🎁 Descargas gratis — empieza aquí →",
     title:"Buscador de formularios y regalos — DeWitt Printables"}
 };
 var WHO = [["anyone","Anyone","Cualquiera"],["mom","Mom","Mamá"],["dad","Dad","Papá"],
@@ -380,6 +385,7 @@ function applyLang(){
   document.documentElement.lang = state.lang;
   document.title = u.title;
   document.getElementById("backLink").textContent = u.back;
+  document.getElementById("freeLink").textContent = u.free;
   document.getElementById("h1").textContent = u.h1;
   document.getElementById("sub").textContent = u.sub;
   document.getElementById("q").setAttribute("placeholder", u.ph);
