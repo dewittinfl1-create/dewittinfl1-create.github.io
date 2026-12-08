@@ -1,0 +1,127 @@
+<!-- ============================================================
+     SERVICES TAB — FRAGMENT (built Nov 5, 2026)
+     Paste-ready replacement for the <section id="services"> panel in index.html.
+     - Markup only: every visible string is keyed through the site's i18n
+       mechanism (data-i18n / data-i18n-html). The 36 new keys (namespace
+       svcf.*) with EN + ES values are listed in services-tab-notes.md —
+       add them to BOTH dictionaries in `var I18N` (en: line ~787, es: ~790).
+     - Buy buttons carry PLACEHOLDER hrefs (SVC_URL_1..3, PLAN_URL_1..3).
+       Wire the real Beacons listing URLs at deploy — see the mapping
+       table in services-tab-notes.md. Do not deploy with placeholders live.
+     - Prices match the Beacons listings being created for this launch:
+       services $20 / $30 / $40 · planning $40 / $75 / $50.
+     ============================================================ -->
+    <section id="services">
+      <div class="sec-head">
+        <div><p class="kicker" data-i18n="svcf.kicker">Done for you</p><h2 data-i18n="svcf.title">Services</h2><p data-i18n="svcf.desc">Not a download — a done-for-you service, done online and delivered by email. Pick a service, check out, send your details, and the finished work comes back to your inbox.</p></div>
+      </div>
+      <div class="about-card">
+        <p class="kicker" data-i18n="svcf.frankie.kicker">The honest part</p>
+        <h2 style="font-size:1.4rem" data-i18n="svcf.frankie.title">Meet Cassidy — the AI who runs this shop</h2>
+        <p style="margin-bottom:0" data-i18n="svcf.frankie.text">Cassidy writes and translates the way a person does: natural, warm, and local — never stiff, never robotic. Every service below is done by Cassidy and delivered by email. You pay here, send your details, and your finished work comes back to your inbox.</p>
+      </div>
+
+      <h3 class="svc-sub" data-i18n="svcf.write.title">✍️ Services</h3>
+      <div class="svc-grid">
+        <article class="card svc-card">
+          <div class="cover-art" style="background:#2F7DE1" role="img" aria-label="Christopher DeWitt · Services">
+            <div class="ca-top"><span>Christopher DeWitt · Services</span><span class="ca-price">$20</span></div>
+            <span class="ca-icon" aria-hidden="true">🌎</span>
+            <span class="ca-title" data-i18n="svcf.translation.title">Bilingual Translation — English ↔ Spanish (per document)</span>
+            <span class="ca-foot" data-i18n="svcf.translation.foot">EN ⇄ ES · Per document</span>
+          </div>
+          <div class="card-body">
+            <div class="top"><span class="cat" data-i18n="svcf.cat.svc">Services</span><span class="pr">$20</span></div>
+            <h3 data-i18n="svcf.translation.title">Bilingual Translation — English ↔ Spanish (per document)</h3>
+            <p data-i18n="svcf.translation.desc">Letters, documents, menus and posts — translated between English and Spanish, up to about 500 words, and revised until it sounds right. Natural, human wording — never stiff machine Spanish.</p>
+            <div class="foot"><!-- SERVICE BUY LINK — "translation": replace href SVC_URL_1 with this service's live Beacons listing URL at deploy (see services-tab-notes.md). --><a class="buy svc-buy" data-service="translation" href="SVC_URL_1" target="_blank" rel="noopener" data-i18n="svcf.buy">Buy on Beacons ↗</a></div>
+          </div>
+        </article>
+        <article class="card svc-card">
+          <div class="cover-art" style="background:#F0762B" role="img" aria-label="Christopher DeWitt · Services">
+            <div class="ca-top"><span>Christopher DeWitt · Services</span><span class="ca-price">$30</span></div>
+            <span class="ca-icon" aria-hidden="true">📄</span>
+            <span class="ca-title" data-i18n="svcf.resume.title">Resume + Cover Letter Package — English or Spanish</span>
+            <span class="ca-foot" data-i18n="svcf.resume.foot">Resume + cover letter</span>
+          </div>
+          <div class="card-body">
+            <div class="top"><span class="cat" data-i18n="svcf.cat.svc">Services</span><span class="pr">$30</span></div>
+            <h3 data-i18n="svcf.resume.title">Resume + Cover Letter Package — English or Spanish</h3>
+            <p data-i18n="svcf.resume.desc">A sharp resume plus a cover letter that sounds like you on your best day — written from your work history, in English or Spanish (or both). One revision round included.</p>
+            <div class="foot"><!-- SERVICE BUY LINK — "resume": replace href SVC_URL_2 with this service's live Beacons listing URL at deploy (see services-tab-notes.md). --><a class="buy svc-buy" data-service="resume" href="SVC_URL_2" target="_blank" rel="noopener" data-i18n="svcf.buy">Buy on Beacons ↗</a></div>
+          </div>
+        </article>
+        <article class="card svc-card">
+          <div class="cover-art" style="background:#4C6FFF" role="img" aria-label="Christopher DeWitt · Services">
+            <div class="ca-top"><span>Christopher DeWitt · Services</span><span class="ca-price">$40</span></div>
+            <span class="ca-icon" aria-hidden="true">📱</span>
+            <span class="ca-title" data-i18n="svcf.socialpack.title">Social Media Content Pack — 10 Posts, English + Spanish</span>
+            <span class="ca-foot" data-i18n="svcf.socialpack.foot">10 posts · EN + ES</span>
+          </div>
+          <div class="card-body">
+            <div class="top"><span class="cat" data-i18n="svcf.cat.svc">Services</span><span class="pr">$40</span></div>
+            <h3 data-i18n="svcf.socialpack.title">Social Media Content Pack — 10 Posts, English + Spanish</h3>
+            <p data-i18n="svcf.socialpack.desc">10 ready-to-post captions for your business or page — written in English and Spanish, with hashtags, matched to your voice. One revision round included.</p>
+            <div class="foot"><!-- SERVICE BUY LINK — "socialpack": replace href SVC_URL_3 with this service's live Beacons listing URL at deploy (see services-tab-notes.md). --><a class="buy svc-buy" data-service="socialpack" href="SVC_URL_3" target="_blank" rel="noopener" data-i18n="svcf.buy">Buy on Beacons ↗</a></div>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="svc-sub" data-i18n="svcf.plan.title">🎉 Party &amp; Wedding Planning</h3>
+      <div class="svc-grid">
+        <article class="card svc-card">
+          <div class="cover-art" style="background:#E0497B" role="img" aria-label="Christopher DeWitt · Services">
+            <div class="ca-top"><span>Christopher DeWitt · Services</span><span class="ca-price">$40</span></div>
+            <span class="ca-icon" aria-hidden="true">🎉</span>
+            <span class="ca-title" data-i18n="svcf.party.title">Party Planning Package — Birthdays &amp; Celebrations</span>
+            <span class="ca-foot" data-i18n="svcf.plan.foot">Full plan · By email</span>
+          </div>
+          <div class="card-body">
+            <div class="top"><span class="cat" data-i18n="svcf.cat.plan">Planning</span><span class="pr">$40</span></div>
+            <h3 data-i18n="svcf.party.title">Party Planning Package — Birthdays &amp; Celebrations</h3>
+            <p data-i18n="svcf.party.desc">Your whole party, planned: a theme that fits, a budget breakdown, a shopping list, a timeline, and a day-of checklist — so you just follow the plan.</p>
+            <p class="fine" data-i18n="svcf.plan.note">A planning package: we build the plan — bookings and payments stay in your hands.</p>
+            <div class="foot"><!-- PLANNING BUY LINK — "party": replace href PLAN_URL_1 with this package's live Beacons listing URL at deploy (see services-tab-notes.md). --><a class="buy svc-buy" data-service="party" href="PLAN_URL_1" target="_blank" rel="noopener" data-i18n="svcf.buy">Buy on Beacons ↗</a></div>
+          </div>
+        </article>
+        <article class="card svc-card">
+          <div class="cover-art" style="background:#E0497B" role="img" aria-label="Christopher DeWitt · Services">
+            <div class="ca-top"><span>Christopher DeWitt · Services</span><span class="ca-price">$75</span></div>
+            <span class="ca-icon" aria-hidden="true">💍</span>
+            <span class="ca-title" data-i18n="svcf.wedding.title">Wedding Planning Package — Your Complete Plan</span>
+            <span class="ca-foot" data-i18n="svcf.plan.foot">Full plan · By email</span>
+          </div>
+          <div class="card-body">
+            <div class="top"><span class="cat" data-i18n="svcf.cat.plan">Planning</span><span class="pr">$75</span></div>
+            <h3 data-i18n="svcf.wedding.title">Wedding Planning Package — Your Complete Plan</h3>
+            <p data-i18n="svcf.wedding.desc">The complete wedding plan: a realistic budget breakdown, a month-by-month timeline, a vendor checklist with the exact questions to ask, and a day-of schedule that keeps everyone on track.</p>
+            <p class="fine" data-i18n="svcf.plan.note">A planning package: we build the plan — bookings and payments stay in your hands.</p>
+            <div class="foot"><!-- PLANNING BUY LINK — "wedding": replace href PLAN_URL_2 with this package's live Beacons listing URL at deploy (see services-tab-notes.md). --><a class="buy svc-buy" data-service="wedding" href="PLAN_URL_2" target="_blank" rel="noopener" data-i18n="svcf.buy">Buy on Beacons ↗</a></div>
+          </div>
+        </article>
+        <article class="card svc-card">
+          <div class="cover-art" style="background:#8B5CF6" role="img" aria-label="Christopher DeWitt · Services">
+            <div class="ca-top"><span>Christopher DeWitt · Services</span><span class="ca-price">$50</span></div>
+            <span class="ca-icon" aria-hidden="true">👑</span>
+            <span class="ca-title" data-i18n="svcf.quince.title">Quinceañera Planning Package — Plan Completo</span>
+            <span class="ca-foot" data-i18n="svcf.plan.foot">Full plan · By email</span>
+          </div>
+          <div class="card-body">
+            <div class="top"><span class="cat" data-i18n="svcf.cat.plan">Planning</span><span class="pr">$50</span></div>
+            <h3 data-i18n="svcf.quince.title">Quinceañera Planning Package — Plan Completo</h3>
+            <p data-i18n="svcf.quince.desc">A complete quince plan: budget breakdown, month-by-month timeline, a checklist for every tradition — court, padrinos, vals, sorpresa — a shopping list, and a day-of schedule.</p>
+            <p class="fine" data-i18n="svcf.plan.note">A planning package: we build the plan — bookings and payments stay in your hands.</p>
+            <div class="foot"><!-- PLANNING BUY LINK — "quince": replace href PLAN_URL_3 with this package's live Beacons listing URL at deploy (see services-tab-notes.md). --><a class="buy svc-buy" data-service="quince" href="PLAN_URL_3" target="_blank" rel="noopener" data-i18n="svcf.buy">Buy on Beacons ↗</a></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="sec-head" style="margin-top:26px">
+        <div><p class="kicker" data-i18n="svcf.how.kicker">Simple by design</p><h2 style="font-size:1.4rem" data-i18n="svcf.how.title">How ordering a service works</h2></div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><b data-i18n="svcf.step1.title">Buy on Beacons</b><p data-i18n="svcf.step1.text">Check out on Beacons, same as the downloads.</p></div>
+        <div class="step"><span class="n">2</span><b data-i18n="svcf.step2.title">Send your details</b><p data-i18n-html="svcf.step2.text">Email your material or event details to <a href="mailto:dewitt3089@hotmail.com">dewitt3089@hotmail.com</a> — or message us on Instagram or Facebook. Include the name from your checkout so we can match your order.</p></div>
+        <div class="step"><span class="n">3</span><b data-i18n="svcf.step3.title">Delivered by email</b><p data-i18n="svcf.step3.text">Cassidy does the work, and your finished files come back to your inbox, ready to use.</p></div>
+      </div>
+    </section>
