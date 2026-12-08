@@ -3788,7 +3788,7 @@ function renderFeat(){
 function filtered(){
   var list = PRODUCTS.concat(COMING_SOON).filter(langVisible);
   if(state.cat!=="all"){list = list.filter(function(x){return x.c===state.cat;});}
-  if(state.q){var q = mfFold(state.q.toLowerCase()); list = list.filter(function(x){return mfFold((searchText(x)+" "+catLabelBoth(x.c)).toLowerCase()).indexOf(q)>-1;});} /* MF: fold BOTH sides here — EN titles/descs carry accents too (e.g. Quinceañera as a standalone ES product) */
+  if(state.q){var qw = mfFold(state.q.toLowerCase()).split(/\s+/).filter(Boolean); list = list.filter(function(x){var s = mfFold((searchText(x)+" "+catLabelBoth(x.c)).toLowerCase()); return qw.every(function(w){return s.indexOf(w)>-1;});});} /* MF: fold BOTH sides here — EN titles/descs carry accents too (e.g. Quinceañera as a standalone ES product) */
   if(state.sort==="featured"){
     /* CS-INTERLEAVE 2026-11-12: in the default view, spread the Coming Soon
        cards evenly through the live products (inside whatever category or
@@ -4297,6 +4297,7 @@ var PICK_INFO = {
      + '<h3>'+esc(es?sv.es:sv.en)+'</h3><p>'+esc(es?sv.ds:sv.de)+'</p>'
      + '<div class="foot"><a class="buy" href="'+sv.u+'" target="_blank" rel="noopener">'+(es?"Obtener ahora":"Get it now")+'</a></div></div></article>';
   }
+  function gsWordHit(text,q){ var s=(typeof mfFold==="function"?mfFold(text.toLowerCase()):text.toLowerCase()); var ws=(typeof mfFold==="function"?mfFold(q):q).split(/\s+/).filter(Boolean); return ws.every(function(w){return s.indexOf(w)>-1;}); }
   function render(){
     var qEl=document.getElementById("gq"); if(!qEl) return;
     var q=qEl.value.trim().toLowerCase(); if(q.length<2) return;
@@ -4306,7 +4307,7 @@ var PICK_INFO = {
     var sv=SERVICES.filter(function(sv){ return hit(sv.en+" "+sv.es+" "+sv.de+" "+sv.ds+" "+sv.kw,terms); });
     document.getElementById("gsServices").innerHTML=sv.map(svcCard).join("");
     document.getElementById("gsSvcHead").style.display=sv.length?"":"none";
-    var allDl=PRODUCTS.concat(COMING_SOON).filter(function(x){ return langVisible(x)&&hit(searchText(x)+" "+catLabelBoth(x.c)+" printable template download plantilla imprimible descarga",terms); });
+    var allDl=PRODUCTS.concat(COMING_SOON).filter(function(x){ return langVisible(x)&&gsWordHit(searchText(x)+" "+catLabelBoth(x.c)+" printable template download plantilla imprimible descarga",q); });
     var tpl=allDl.filter(function(x){ return typeof TPL_TITLES!=="undefined" && TPL_TITLES[x.t]; });
     var dl=allDl.filter(function(x){ return !(typeof TPL_TITLES!=="undefined" && TPL_TITLES[x.t]); });
     document.getElementById("gsTemplates").innerHTML=tpl.map(dlCard).join("");
