@@ -4168,10 +4168,21 @@ var PICK_INFO = {
     var sbn=document.getElementById('seasonBanner'); if(sbn) sbn.setAttribute('data-view','home');
   }
   function viewOf(el){ var n=el; while(n && n!==document.body){ if(n.getAttribute && n.getAttribute('data-view')) return n.getAttribute('data-view'); n=n.parentElement; } return null; }
+  /* Item 18 (Dec 8, 2026): count SPA route changes in GoatCounter. The official
+     count.js counts only the initial page load, so in-app view changes were
+     invisible. Paths only ('#/route') — no form data, no personal data, no new
+     endpoints. gcCount swallows the FIRST setRoute call (the initial load,
+     already counted by count.js) so the landing view is never double-counted. */
+  var gcFirstRoute=true;
+  function gcCount(r){
+    if(gcFirstRoute){ gcFirstRoute=false; return; }
+    try{ if(window.goatcounter && window.goatcounter.count){ window.goatcounter.count({path:'#/'+r}); } }catch(e){}
+  }
   function setRoute(r){
     if(!VIEWS[r]) r='downloads';
     var prevR=document.body.getAttribute('data-route');
     document.body.setAttribute('data-route',r);
+    if(prevR!==r){ gcCount(r); }
     if(prevR!==r){window.scrollTo(0,0);}if(typeof queuePrune==="function"){queuePrune();}
     var tabs=document.querySelectorAll('nav.main a.tab');
     for(var i=0;i<tabs.length;i++){
