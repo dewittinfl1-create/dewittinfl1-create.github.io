@@ -130,7 +130,7 @@ footer a{color:var(--green-dark);font-weight:700}
 
   <section class="card pointer">
     <p data-i18n="pointerText">Want the full tracker you can print? The Debt Payoff Tracker walks you month by month — write in each payment, watch the balance drop, and check off the finish line when you get there.</p>
-    <a class="btn" href="https://shop.beacons.ai/christopherdewitt/d9e22070-6bbf-406f-bf01-b1dac6b2c6c7?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product" target="_blank" rel="noopener" data-i18n="pointerBtn">Get the Debt Payoff Tracker Pack — $7 →</a>
+    <a class="btn" id="ctaBtn" href="https://shop.beacons.ai/christopherdewitt/d9e22070-6bbf-406f-bf01-b1dac6b2c6c7?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product" target="_blank" rel="noopener" data-i18n="pointerBtn">Get the Debt Payoff Tracker Pack — $7 →</a>
   </section>
 </main>
 <footer>
@@ -206,6 +206,8 @@ es: {
   footerNote: "Una herramienta gratis de Christopher DeWitt's Shop — planificadores, registros y guías imprimibles en inglés y español."
 }};
 var lang = (function(){ try{ var v=localStorage.getItem("cdw-lang"); if(v==="es"||v==="en") return v; }catch(e){} return "en"; })();
+var CTA_EN = "https://shop.beacons.ai/christopherdewitt/d9e22070-6bbf-406f-bf01-b1dac6b2c6c7?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product";
+var CTA_ES = "https://shop.beacons.ai/christopherdewitt/3be3e8eb-df9a-4d4c-a425-edd24a41edd7?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product";
 function t(k){ return STR[lang][k]; }
 function locale(){ return lang === "es" ? "es-US" : "en-US"; }
 function fmtMoney(n){
@@ -310,6 +312,8 @@ function setLang(l){
     var key = nodes[i].getAttribute("data-i18n");
     if (STR[lang][key]) nodes[i].textContent = STR[lang][key];
   }
+  var ctaBtn = document.getElementById("ctaBtn");
+  if (ctaBtn) ctaBtn.href = (l === "es" ? CTA_ES : CTA_EN);
   calc();
 }
 ["inBalance", "inApr", "inPayment", "inExtra"].forEach(function(id){
