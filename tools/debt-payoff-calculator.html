@@ -205,7 +205,7 @@ es: {
   pointerBtn: "Consigue el paquete para salir de deudas — $7 →",
   footerNote: "Una herramienta gratis de Christopher DeWitt's Shop — planificadores, registros y guías imprimibles en inglés y español."
 }};
-var lang = (function(){ try{ var v=localStorage.getItem("cdw-lang"); if(v==="es"||v==="en") return v; }catch(e){} return "en"; })();
+var lang = (function(){ try{ var q=new URLSearchParams(location.search).get("lang"); if(q==="es"||q==="en"){ try{ localStorage.setItem("cdw-lang", q); }catch(e){} return q; } var v=localStorage.getItem("cdw-lang"); if(v==="es"||v==="en") return v; }catch(e){} return "en"; })();
 var CTA_EN = "https://shop.beacons.ai/christopherdewitt/d9e22070-6bbf-406f-bf01-b1dac6b2c6c7?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product";
 var CTA_ES = "https://shop.beacons.ai/christopherdewitt/3be3e8eb-df9a-4d4c-a425-edd24a41edd7?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product";
 function t(k){ return STR[lang][k]; }
@@ -322,5 +322,7 @@ function setLang(l){
 calc();
 setLang(lang);
 </script>
+<script data-goatcounter="https://dewittshop.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
