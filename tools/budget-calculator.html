@@ -130,7 +130,7 @@ footer a{color:var(--green-dark);font-weight:700}
 
   <section class="card pointer">
     <p data-i18n="pointerText">Like what you see? The Budget Kit turns this into a full printable system — a page for every month, bill trackers, savings challenges and debt pages, all filled in by hand at your own kitchen table.</p>
-    <a class="btn" href="https://shop.beacons.ai/christopherdewitt/69551b7c-301b-471b-a2f3-7d0051888841?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product" target="_blank" rel="noopener" data-i18n="pointerBtn">Get the Tight-Budget Household Budget Kit — $9 →</a>
+    <a class="btn" id="ctaBtn" href="https://shop.beacons.ai/christopherdewitt/69551b7c-301b-471b-a2f3-7d0051888841?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product" target="_blank" rel="noopener" data-i18n="pointerBtn">Get the Tight-Budget Household Budget Kit — $9 →</a>
   </section>
 </main>
 <footer>
@@ -205,6 +205,8 @@ es: {
   footerNote: "Una herramienta gratis de Christopher DeWitt's Shop — planificadores, registros y guías imprimibles en inglés y español."
 }};
 var lang = (function(){ try{ var v=localStorage.getItem("cdw-lang"); if(v==="es"||v==="en") return v; }catch(e){} return "en"; })();
+var CTA_EN = "https://shop.beacons.ai/christopherdewitt/69551b7c-301b-471b-a2f3-7d0051888841?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product";
+var CTA_ES = "https://shop.beacons.ai/christopherdewitt/70c64f90-fc3e-4b9c-8f51-e28e5efde4dd?utm_source=website&utm_medium=calculator_cta&utm_campaign=calc_to_product";
 function t(k){ return STR[lang][k]; }
 function locale(){ return lang === "es" ? "es-US" : "en-US"; }
 function fmtMoney(n){
@@ -288,6 +290,8 @@ function setLang(l){
     var key = nodes[i].getAttribute("data-i18n");
     if (STR[lang][key]) nodes[i].textContent = STR[lang][key];
   }
+  var ctaBtn = document.getElementById("ctaBtn");
+  if (ctaBtn) ctaBtn.href = (l === "es" ? CTA_ES : CTA_EN);
   calc();
 }
 buildBreakdown();
