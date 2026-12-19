@@ -26,7 +26,7 @@ jobs:
           old_en = '{t:"Beginner Creator Content Planner",p:8,c:"tech",pg:6,d:"A 30-day starter plan with daily post ideas, hook formulas, and a per-post tracking table. Print-ready on US Letter and A4, with an editable version (opens in Word, Excel, Google Docs & Sheets, or Apple Pages & Numbers) and ready-to-paste AI prompts for ChatGPT, Claude or Gemini in the files where included.",u:B+"' + EN_ID + '",i:"' + img + '"}'
           new_en = '{t:"' + EN_T + '",p:8,c:"tech",pg:6,d:"' + EN_D + '",u:B+"' + EN_ID + '",i:"' + img + '"}'
           idx = rep(idx, old_en, new_en, "index EN")
-          old_es = '"' + EN_ID + '":{"t":"Planificador de Contenido para Creadores Principiantes","d":"Un plan inicial de 30 días con ideas diarias de publicaciones, fórmulas de ganchos y una tabla de seguimiento por publicación. Listo para imprimir en Carta (US Letter) y A4, con versión editable (se abre en Word, Excel, Google Docs y Sheets, o Apple Pages y Numbers) e indicaciones de IA listas para pegar en ChatGPT, Claude o Gemini donde estén incluidas."}'
+          old_es = '"' + EN_ID + '":{"t":"Planificador de Contenido para Creadores Principiantes","d":"Un plan inicial de 30 días con ideas diarias de publicaciones, fórmulas de ganchos y una tabla de seguimiento por publicación. Listo para imprimir en Carta (US Letter) y A4, con versión editable (se abre en Word, Excel, Google Docs y Sheets, o Apple Pages y Numbers) e indicaciones de IA listas para pegar en ChatGPT, Claude o Gemini en los archivos donde estén incluidas."}'
           new_es = '"' + EN_ID + '":{"t":"' + ES_T + '","d":"' + ES_D + '"}'
           idx = rep(idx, old_es, new_es, "index ES")
           assert idx.count('"' + EN_ID + '":"' + ES_ID + '"') == 1, "ES edition mapping"
