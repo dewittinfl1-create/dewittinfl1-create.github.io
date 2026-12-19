@@ -17,15 +17,16 @@ jobs:
           ES_D = "Un calendario de contenido y planificador de contenido para creadores principiantes que quieren publicar con intención en lugar de adivinar: 30 días de ideas de publicaciones para videos cortos y publicaciones con fotos, seis fórmulas de ganchos que suenan a persona de verdad, un registro de contenido y banco de ideas, una lista de revisión del texto y una revisión semanal de 10 minutos. Pensado para una plataforma principal, de 3 a 5 publicaciones por semana grabadas en una sola sesión, con ganchos que son verdad en el video que sigue. Para creadores nuevos en sus primeros 30 días — la meta del primer mes no es volverse viral: es publicar con intención, aprender a qué responde tu público y seguir publicando el día 30. Descarga inmediata: PDF de 7 páginas o la versión editable de Word."
           EN_ID = "aa8d5d36-d112-4801-a63e-03acf70faa43"
           ES_ID = "141bb7b3-12ad-4a77-89f9-402cd9a468bf"
+          img = "https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&h=500&q=80&fm=jpg"
           def rep(s, old, new, label):
               n = s.count(old)
               assert n == 1, (label, n)
               return s.replace(old, new)
           idx = pathlib.Path("index.html").read_text(encoding="utf-8")
-          old_en = '{t:"Beginner Creator Content Planner",p:8,c:"tech",pg:6,d:"A 30-day starter plan with daily post ideas, hook formulas, and a per-post tracking table. Print-ready on US Letter and A4, with an editable version (opens in Word, Excel, Google Docs & Sheets, or Apple Pages & Numbers) and ready-to-paste AI prompts for ChatGPT, Claude or Gemini in the files where included.",u:B+"' + EN_ID + '"}'
-          new_en = '{t:"' + EN_T + '",p:8,c:"tech",pg:6,d:"' + EN_D + '",u:B+"' + EN_ID + '"}'
+          old_en = '{t:"Beginner Creator Content Planner",p:8,c:"tech",pg:6,d:"A 30-day starter plan with daily post ideas, hook formulas, and a per-post tracking table. Print-ready on US Letter and A4, with an editable version (opens in Word, Excel, Google Docs & Sheets, or Apple Pages & Numbers) and ready-to-paste AI prompts for ChatGPT, Claude or Gemini in the files where included.",u:B+"' + EN_ID + '",i:"' + img + '"}'
+          new_en = '{t:"' + EN_T + '",p:8,c:"tech",pg:6,d:"' + EN_D + '",u:B+"' + EN_ID + '",i:"' + img + '"}'
           idx = rep(idx, old_en, new_en, "index EN")
-          old_es = '"' + EN_ID + '":{"t":"Planificador de Contenido para Creadores Principiantes","d":"Un plan inicial de 30 días con ideas diarias de publicaciones, fórmulas de ganchos y una tabla de registro por publicación. Listo para imprimir en tamaño Carta y A4, con una versión editable (se abre en Word, Excel, Google Docs y Sheets, o Apple Pages y Numbers) y prompts de IA listos para pegar en ChatGPT, Claude o Gemini en los archivos donde se incluyen."}'
+          old_es = '"' + EN_ID + '":{"t":"Planificador de Contenido para Creadores Principiantes","d":"Un plan inicial de 30 días con ideas diarias de publicaciones, fórmulas de ganchos y una tabla de seguimiento por publicación. Listo para imprimir en Carta (US Letter) y A4, con versión editable (se abre en Word, Excel, Google Docs y Sheets, o Apple Pages y Numbers) e indicaciones de IA listas para pegar en ChatGPT, Claude o Gemini donde estén incluidas."}'
           new_es = '"' + EN_ID + '":{"t":"' + ES_T + '","d":"' + ES_D + '"}'
           idx = rep(idx, old_es, new_es, "index ES")
           assert idx.count('"' + EN_ID + '":"' + ES_ID + '"') == 1, "ES edition mapping"
@@ -35,7 +36,6 @@ jobs:
           pathlib.Path("index.html").write_text(idx, encoding="utf-8")
           fin = pathlib.Path("finder.html").read_text(encoding="utf-8")
           assert fin.count(ES_ID) == 0, ("finder ES already present", fin.count(ES_ID))
-          img = "https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&h=500&q=80&fm=jpg"
           old_obj = {"ty": "dl", "t": "Beginner Creator Content Planner", "d": "A 30-day starter plan with daily post ideas, hook formulas, and a per-post tracking table.", "p": 8.0, "c": "tech", "u": "https://shop.beacons.ai/christopherdewitt/" + EN_ID, "img": img, "lg": "en"}
           new_obj = {"ty": "dl", "t": EN_T, "d": EN_D, "p": 8.0, "c": "tech", "u": "https://shop.beacons.ai/christopherdewitt/" + EN_ID, "img": img, "lg": "en"}
           es_obj = {"ty": "dl", "t": ES_T, "d": ES_D, "p": 8.0, "c": "tech", "u": "https://shop.beacons.ai/christopherdewitt/" + ES_ID, "img": img, "lg": "es"}
