@@ -1,0 +1,74 @@
+name: Listing sync Yard Sale
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact-count replacements
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, re
+          EN_T = "Yard Sale Pricing Guide Printable — Garage Sale Prices by Category (20 Categories), Inventory Tracker & Sales Log"
+          EN_D = "A yard sale pricing guide for sellers who do not want to guess what to charge: realistic garage sale prices by category for 20 categories with yard-sale and online resale ranges, good used items starting around 10–30% of new with condition setting where each item lands in the range, and an eBay Sold-listings check for valuable items. Includes the inventory tracker and sales log & sale-day totals so you know what you actually made, negotiation without the stress, and a sale-day setup checklist. For yard sales, flea markets and online resale. Instant download: 7-page PDF or the editable Word twin."
+          ES_T = "Guía de Precios para Venta de Garaje Imprimible — Precios por Categoría (20 Categorías), Registro de Inventario y Registro de Ventas"
+          ES_D = "Una guía de precios para venta de garaje para vendedores que no quieren adivinar cuánto cobrar: precios realistas por categoría para 20 categorías con rangos para venta de garaje y reventa en línea, artículos usados en buen estado desde alrededor del 10–30% de su precio nuevo con el estado fijando dónde cae cada artículo dentro del rango, y una revisión de anuncios Vendidos de eBay para los artículos valiosos. Incluye el registro de inventario y el registro de ventas y totales del día de venta para saber cuánto ganaste de verdad, negociar sin estrés y una lista de preparación para el día de la venta. Para ventas de garaje, mercados de pulgas y reventa en línea. Descarga inmediata: PDF de 7 páginas o la versión editable de Word."
+          EN_ID = "e9cc0807-eda4-4c11-a5a2-ffd853758f9a"
+          ES_ID = "ac04cb18-9f3f-4972-89f6-d7641c2e98f0"
+          OLD_EN = "Yard Sale & Resale Pricing Guide + Inventory Tracker"
+          OLD_ES = "Guía de Precios para Ventas de Garaje y Reventa + Registro de Inventario"
+          idx = pathlib.Path("index.html").read_text(encoding="utf-8")
+          pat_en = re.compile(r'\{t:"' + re.escape(OLD_EN) + r'",p:(?P<p>[0-9.]+),c:"(?P<c>[^"]+)",pg:(?P<pg>[0-9]+),d:"(?:[^"\\]|\\.)*",u:B\+"' + EN_ID + r'",i:"(?P<i>[^"]*)"\}')
+          ms = list(pat_en.finditer(idx))
+          assert len(ms) == 1, ("index EN matches", len(ms))
+          m = ms[0]
+          assert m.group("p") in ("6", "6.0"), ("index EN price", m.group("p"))
+          print("index EN old fields p/c/pg:", m.group("p"), m.group("c"), m.group("pg"))
+          new_en = '{t:"' + EN_T + '",p:' + m.group("p") + ',c:"' + m.group("c") + '",pg:' + m.group("pg") + ',d:"' + EN_D + '",u:B+"' + EN_ID + '",i:"' + m.group("i") + '"}'
+          idx = idx[:m.start()] + new_en + idx[m.end():]
+          pat_es = re.compile(r'"' + EN_ID + r'":\{"t":"' + re.escape(OLD_ES) + r'","d":"(?:[^"\\]|\\.)*"\}')
+          ms = list(pat_es.finditer(idx))
+          assert len(ms) == 1, ("index ES matches", len(ms))
+          m = ms[0]
+          new_es = '"' + EN_ID + '":{"t":"' + ES_T + '","d":"' + ES_D + '"}'
+          idx = idx[:m.start()] + new_es + idx[m.end():]
+          assert idx.count('"' + EN_ID + '":"' + ES_ID + '"') == 1, "ES edition mapping"
+          assert '"' + OLD_EN + '"' not in idx, "old EN title remains in index"
+          assert '"' + OLD_ES + '"' not in idx, "old ES title remains in index"
+          assert idx.count(EN_T) == 1 and idx.count(ES_T) == 1 and idx.count(EN_D) == 1 and idx.count(ES_D) == 1, "index new copy counts"
+          pathlib.Path("index.html").write_text(idx, encoding="utf-8")
+          fin = pathlib.Path("finder.html").read_text(encoding="utf-8")
+          assert fin.count(ES_ID) == 0, ("finder ES already present", fin.count(ES_ID))
+          assert fin.count(EN_ID) == 1, ("finder EN ID count", fin.count(EN_ID))
+          pat_obj = re.compile(r'\{[^{}]*' + EN_ID + r'[^{}]*\}')
+          ms = list(pat_obj.finditer(fin))
+          assert len(ms) == 1, ("finder EN object matches", len(ms))
+          m = ms[0]
+          old_obj = json.loads(m.group(0))
+          print("finder EN old object:", old_obj)
+          assert old_obj["t"] == OLD_EN, old_obj
+          assert old_obj["p"] == 6.0, old_obj
+          assert old_obj.get("lg") == "en", old_obj
+          new_obj = dict(old_obj)
+          new_obj.update({"t": EN_T, "d": EN_D, "p": 6.0, "u": "https://shop.beacons.ai/christopherdewitt/" + EN_ID, "lg": "en"})
+          es_obj = dict(old_obj)
+          es_obj.update({"t": ES_T, "d": ES_D, "p": 6.0, "u": "https://shop.beacons.ai/christopherdewitt/" + ES_ID, "lg": "es"})
+          fin = fin[:m.start()] + json.dumps(new_obj, ensure_ascii=False) + ", " + json.dumps(es_obj, ensure_ascii=False) + fin[m.end():]
+          assert fin.count(EN_ID) == 1 and fin.count(ES_ID) == 1, "finder ID counts"
+          assert fin.count(EN_T) == 1 and fin.count(ES_T) == 1 and fin.count(EN_D) == 1 and fin.count(ES_D) == 1, "finder new copy counts"
+          assert '"' + OLD_EN + '"' not in fin, "old EN title remains in finder"
+          assert OLD_ES not in fin, "old ES title remains in finder"
+          pathlib.Path("finder.html").write_text(fin, encoding="utf-8")
+          print("OK index+finder replacements applied; finder ES entry added")
+          PY
+      - name: Commit and push, removing one-off workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/listing-sync-yard-sale.yml
+          git add index.html finder.html
+          git diff --cached --stat
+          git commit -m "Listing optimization Dec 20: Yard Sale Pricing Guide EN+ES sync (index + finder)"
+          git push
