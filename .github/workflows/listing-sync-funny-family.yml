@@ -1,0 +1,96 @@
+name: Listing sync Funny Family
+on:
+  push:
+    paths:
+      - ".github/workflows/listing-sync-funny-family.yml"
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.actor == 'dewittinfl1-create'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync Funny Family EN+ES in index and finder, then remove this workflow
+        run: |
+          python3 - <<'PY'
+          import re, json, subprocess
+          parent = subprocess.check_output(['git','rev-parse','HEAD^'], text=True).strip()
+          print('parent head', parent)
+          assert parent.startswith('dfcefee'), parent
+          EN_ID = '8f36cdb8-7307-48d7-88b0-c9760477da0e'
+          ES_ID = 'e81686df-75a6-497d-8531-7a6fda6bf348'
+          OLD_EN_T = 'Funny Family Caption & Meme Pack Vol. 1'
+          OLD_ES_T = 'Frases Divertidas para Fotos Familiares y Memes, Vol. 1'
+          EN_T = 'Funny Family Captions Printable — Family Photo Captions for Instagram, Meme Captions & 26 Fill-in Templates'
+          EN_D = 'Funny family captions, ready to use: family photo captions for Instagram, family picture captions and meme captions for the real family moments — the sweet ones, the messy ones, and the ones nobody planned. This printable pack gives you 26 fill-in-the-blank templates for birthdays, holidays, pets, road trips and everyday chaos, plus the 3-line formula for any moment no template fits, and a kind rule that runs through the whole pack — punch at the situation, never at a person. For families and creators who post family photos and want a funny caption in minutes, not a blank screen: print the 7-page PDF or type into the editable Word twin, instant download.'
+          ES_T = 'Frases Divertidas para Fotos Familiares Imprimible — Frases para Fotos de Familia, Memes y 26 Plantillas para Completar'
+          ES_D = 'Frases divertidas para fotos familiares, listas para usar: frases para fotos de familia, pies de foto familiares y frases para memes para los momentos familiares de verdad — los dulces, los caóticos y los que nadie planeó. Este paquete imprimible te da 26 plantillas para completar de cumpleaños, días festivos, mascotas, viajes en auto y caos cotidiano, además de la fórmula de 3 líneas para cualquier momento que ninguna plantilla cubra, y una regla de amabilidad que atraviesa todo el paquete — búrlate de la situación, nunca de la persona. Para familias y creadores que publican fotos familiares y quieren una frase divertida en minutos, no una pantalla en blanco: imprime el PDF de 7 páginas o escribe en la versión editable de Word, descarga inmediata.'
+          idx = open('index.html', encoding='utf-8').read()
+          assert idx.count(EN_ID) == 3, ('index EN_ID', idx.count(EN_ID))
+          assert idx.count(ES_ID) == 1, ('index ES_ID', idx.count(ES_ID))
+          pat_en = re.compile(r'\{t:"' + re.escape(OLD_EN_T) + r'",p:6,c:"([^"]+)",pg:(\d+),d:"([^"]+)",u:B\+"' + EN_ID + r'",i:"([^"]+)"\}')
+          m = pat_en.search(idx)
+          assert m and len(pat_en.findall(idx)) == 1, 'index EN pattern'
+          c, pg, old_en_d, img = m.groups()
+          print('index old EN d:', old_en_d)
+          new_en = '{t:"%s",p:6,c:"%s",pg:%s,d:"%s",u:B+"%s",i:"%s"}' % (EN_T, c, pg, EN_D, EN_ID, img)
+          idx = pat_en.sub(lambda _: new_en, idx, count=1)
+          pat_es = re.compile(r'"' + EN_ID + r'":\{"t":"' + re.escape(OLD_ES_T) + r'","d":"([^"]+)"\}')
+          m2 = pat_es.search(idx)
+          assert m2 and len(pat_es.findall(idx)) == 1, 'index ES pattern'
+          print('index old ES d:', m2.group(1))
+          new_es = '"%s":{"t":"%s","d":"%s"}' % (EN_ID, ES_T, ES_D)
+          idx = pat_es.sub(lambda _: new_es, idx, count=1)
+          assert idx.count(EN_T) == 1 and idx.count(ES_T) == 1
+          assert idx.count(EN_D) == 1 and idx.count(ES_D) == 1
+          assert ('"%s":"%s"' % (EN_ID, ES_ID)) in idx
+          open('index.html', 'w', encoding='utf-8').write(idx)
+          fin = open('finder.html', encoding='utf-8').read()
+          print('finder EN_ID count', fin.count(EN_ID), 'ES_ID count', fin.count(ES_ID))
+          assert fin.count(EN_ID) == 1, ('finder EN_ID', fin.count(EN_ID))
+          assert fin.count(ES_ID) in (0, 1), ('finder ES_ID', fin.count(ES_ID))
+          pat_obj = re.compile(r'\{[^{}]*"(?:u|href)"\s*:\s*"https://shop\.beacons\.ai/christopherdewitt/(?:' + EN_ID + '|' + ES_ID + r')"[^{}]*\}')
+          objs = list(pat_obj.finditer(fin))
+          assert len(objs) == 1 + fin.count(ES_ID), ('finder objs', len(objs))
+          reps = []
+          en_obj = None
+          for mo in objs:
+              obj = json.loads(mo.group(0))
+              print('finder old obj:', obj)
+              assert obj.get('p') == 6.0, obj
+              if EN_ID in mo.group(0):
+                  assert obj.get('t') == OLD_EN_T, obj
+                  en_obj = obj
+                  obj['t'] = EN_T; obj['d'] = EN_D; obj['p'] = 6.0; obj['lg'] = 'en'
+              else:
+                  assert obj.get('t') == OLD_ES_T, obj
+                  obj['t'] = ES_T; obj['d'] = ES_D; obj['p'] = 6.0; obj['lg'] = 'es'
+              reps.append((mo.start(), mo.end(), json.dumps(obj, ensure_ascii=False)))
+          for s, e, txt in sorted(reps, reverse=True):
+              fin = fin[:s] + txt + fin[e:]
+          if fin.count(ES_ID) == 0:
+              assert en_obj is not None
+              es_obj = dict(en_obj)
+              es_obj['t'] = ES_T; es_obj['d'] = ES_D; es_obj['p'] = 6.0; es_obj['lg'] = 'es'
+              for k in ('u', 'href'):
+                  if k in es_obj:
+                      es_obj[k] = 'https://shop.beacons.ai/christopherdewitt/' + ES_ID
+              assert any(ES_ID in str(v) for v in es_obj.values()), es_obj
+              anchor = json.dumps({**en_obj, 't': EN_T, 'd': EN_D, 'p': 6.0, 'lg': 'en'}, ensure_ascii=False)
+              assert fin.count(anchor) == 1, 'finder anchor'
+              fin = fin.replace(anchor, anchor + ',' + json.dumps(es_obj, ensure_ascii=False), 1)
+              print('finder ES entry added mirroring EN')
+          assert fin.count(EN_ID) == 1 and fin.count(ES_ID) == 1
+          assert fin.count(EN_T) == 1 and fin.count(ES_T) == 1
+          assert fin.count(EN_D) == 1 and fin.count(ES_D) == 1
+          open('finder.html', 'w', encoding='utf-8').write(fin)
+          print('sync ok')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/listing-sync-funny-family.yml
+          git add index.html finder.html
+          git diff --cached --stat
+          git commit -m "Listing optimization Dec 21: Funny Family Captions EN+ES sync (index + finder)"
+          git push
