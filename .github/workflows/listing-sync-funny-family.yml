@@ -11,13 +11,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Sync Funny Family EN+ES in index and finder, then remove this workflow
         run: |
           python3 - <<'PY'
           import re, json, subprocess
-          parent = subprocess.check_output(['git','rev-parse','HEAD^'], text=True).strip()
-          print('parent head', parent)
-          assert parent.startswith('dfcefee'), parent
+          head = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
+          print('head', head)
+          subprocess.check_call(['git','merge-base','--is-ancestor','dfcefee','HEAD'])
+          changed = subprocess.check_output(['git','diff','--name-only','dfcefee','HEAD'], text=True).splitlines()
+          print('changed since dfcefee', changed)
+          assert changed == ['.github/workflows/listing-sync-funny-family.yml'], changed
           EN_ID = '8f36cdb8-7307-48d7-88b0-c9760477da0e'
           ES_ID = 'e81686df-75a6-497d-8531-7a6fda6bf348'
           OLD_EN_T = 'Funny Family Caption & Meme Pack Vol. 1'
