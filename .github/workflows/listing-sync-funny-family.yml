@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 4
       - name: Sync Funny Family EN+ES in index and finder, then remove this workflow
         run: |
           python3 - <<'PY'
@@ -32,8 +32,9 @@ jobs:
           ES_T = 'Frases Divertidas para Fotos Familiares Imprimible — Frases para Fotos de Familia, Memes y 26 Plantillas para Completar'
           ES_D = 'Frases divertidas para fotos familiares, listas para usar: frases para fotos de familia, pies de foto familiares y frases para memes para los momentos familiares de verdad — los dulces, los caóticos y los que nadie planeó. Este paquete imprimible te da 26 plantillas para completar de cumpleaños, días festivos, mascotas, viajes en auto y caos cotidiano, además de la fórmula de 3 líneas para cualquier momento que ninguna plantilla cubra, y una regla de amabilidad que atraviesa todo el paquete — búrlate de la situación, nunca de la persona. Para familias y creadores que publican fotos familiares y quieren una frase divertida en minutos, no una pantalla en blanco: imprime el PDF de 7 páginas o escribe en la versión editable de Word, descarga inmediata.'
           idx = open('index.html', encoding='utf-8').read()
+          print('index counts EN_ID', idx.count(EN_ID), 'ES_ID', idx.count(ES_ID), 'OLD_EN_T', idx.count(OLD_EN_T), 'OLD_ES_T', idx.count(OLD_ES_T))
           assert idx.count(EN_ID) == 3, ('index EN_ID', idx.count(EN_ID))
-          assert idx.count(ES_ID) == 1, ('index ES_ID', idx.count(ES_ID))
+          assert idx.count(ES_ID) in (1, 2), ('index ES_ID', idx.count(ES_ID))
           pat_en = re.compile(r'\{t:"' + re.escape(OLD_EN_T) + r'",p:6,c:"([^"]+)",pg:(\d+),d:"([^"]+)",u:B\+"' + EN_ID + r'",i:"([^"]+)"\}')
           m = pat_en.search(idx)
           assert m and len(pat_en.findall(idx)) == 1, 'index EN pattern'
@@ -41,18 +42,33 @@ jobs:
           print('index old EN d:', old_en_d)
           new_en = '{t:"%s",p:6,c:"%s",pg:%s,d:"%s",u:B+"%s",i:"%s"}' % (EN_T, c, pg, EN_D, EN_ID, img)
           idx = pat_en.sub(lambda _: new_en, idx, count=1)
+          es_reps = 0
           pat_es = re.compile(r'"' + EN_ID + r'":\{"t":"' + re.escape(OLD_ES_T) + r'","d":"([^"]+)"\}')
           m2 = pat_es.search(idx)
-          assert m2 and len(pat_es.findall(idx)) == 1, 'index ES pattern'
-          print('index old ES d:', m2.group(1))
-          new_es = '"%s":{"t":"%s","d":"%s"}' % (EN_ID, ES_T, ES_D)
-          idx = pat_es.sub(lambda _: new_es, idx, count=1)
-          assert idx.count(EN_T) == 1 and idx.count(ES_T) == 1
-          assert idx.count(EN_D) == 1 and idx.count(ES_D) == 1
+          if m2:
+              assert len(pat_es.findall(idx)) == 1, 'index ES translation pattern count'
+              print('index old ES translation d:', m2.group(1))
+              new_es = '"%s":{"t":"%s","d":"%s"}' % (EN_ID, ES_T, ES_D)
+              idx = pat_es.sub(lambda _: new_es, idx, count=1)
+              es_reps += 1
+          pat_es_entry = re.compile(r'\{t:"' + re.escape(OLD_ES_T) + r'",p:6,c:"([^"]+)",pg:(\d+),d:"([^"]+)",u:B\+"' + ES_ID + r'",i:"([^"]+)"\}')
+          m3 = pat_es_entry.search(idx)
+          if m3:
+              assert len(pat_es_entry.findall(idx)) == 1, 'index ES entry pattern count'
+              c3, pg3, old_es_d3, img3 = m3.groups()
+              print('index old ES entry d:', old_es_d3, 'c', c3, 'pg', pg3)
+              new_es_entry = '{t:"%s",p:6,c:"%s",pg:%s,d:"%s",u:B+"%s",i:"%s"}' % (ES_T, c3, pg3, ES_D, ES_ID, img3)
+              idx = pat_es_entry.sub(lambda _: new_es_entry, idx, count=1)
+              es_reps += 1
+          print('index ES replacements', es_reps)
+          assert es_reps >= 1, 'no index ES entry found'
+          assert idx.count(OLD_EN_T) == 0 and idx.count(OLD_ES_T) == 0, (idx.count(OLD_EN_T), idx.count(OLD_ES_T))
+          assert idx.count(EN_T) == 1 and idx.count(ES_T) == es_reps, (idx.count(EN_T), idx.count(ES_T), es_reps)
+          assert idx.count(EN_D) == 1 and idx.count(ES_D) == es_reps
           assert ('"%s":"%s"' % (EN_ID, ES_ID)) in idx
           open('index.html', 'w', encoding='utf-8').write(idx)
           fin = open('finder.html', encoding='utf-8').read()
-          print('finder EN_ID count', fin.count(EN_ID), 'ES_ID count', fin.count(ES_ID))
+          print('finder EN_ID count', fin.count(EN_ID), 'ES_ID count', fin.count(ES_ID), 'OLD_EN_T', fin.count(OLD_EN_T), 'OLD_ES_T', fin.count(OLD_ES_T))
           assert fin.count(EN_ID) == 1, ('finder EN_ID', fin.count(EN_ID))
           assert fin.count(ES_ID) in (0, 1), ('finder ES_ID', fin.count(ES_ID))
           pat_obj = re.compile(r'\{[^{}]*"(?:u|href)"\s*:\s*"https://shop\.beacons\.ai/christopherdewitt/(?:' + EN_ID + '|' + ES_ID + r')"[^{}]*\}')
@@ -89,6 +105,7 @@ jobs:
           assert fin.count(EN_ID) == 1 and fin.count(ES_ID) == 1
           assert fin.count(EN_T) == 1 and fin.count(ES_T) == 1
           assert fin.count(EN_D) == 1 and fin.count(ES_D) == 1
+          assert fin.count(OLD_EN_T) == 0 and fin.count(OLD_ES_T) == 0
           open('finder.html', 'w', encoding='utf-8').write(fin)
           print('sync ok')
           PY
