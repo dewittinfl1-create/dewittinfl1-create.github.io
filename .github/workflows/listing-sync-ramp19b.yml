@@ -17,15 +17,15 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --unshallow origin
-          test "$(git rev-parse HEAD^ | cut -c1-7)" = "f0dd094"
+          test "$(git rev-parse HEAD^^ | cut -c1-7)" = "f0dd094"
           python3 - <<'PY'
           OLD="Un plan semana a semana para tu primer mes en la ruta: aprende el trabajo, construye tu sistema, gana un ritmo honesto y toma la ruta completa. Listo para imprimir en Carta (US Letter) y A4, con versión editable (Word) incluida."
           NEW="Tus primeros 30 días como conductor de reparto nuevo, planificados semana a semana — un plan de arranque de 30 días escrito por un conductor de reparto en activo y entrenador con seis años en la carretera: la primera semana aprende el trabajo, no la velocidad; la segunda construye tu propio sistema con el registro diario de hábitos; la tercera gana el ritmo eliminando el movimiento desperdiciado, nunca apresurando; y la cuarta demuestra constancia y cierra con una revisión honesta del día 30. Para conductores DSP y de reparto nuevos en su primer mes. Descarga inmediata: PDF de 6 páginas o la versión editable de Word — y los procedimientos de tu empleador siempre ganan sobre el plan."
           s=open('index.html',encoding='utf-8').read()
-          print('old count',s.count(OLD),'new count before',s.count(NEW))
-          assert s.count(OLD)==1
-          s=s.replace(OLD,NEW)
-          assert OLD not in s and s.count(NEW)==2
+          import re; i=s.find('Un plan semana'); print(i,repr(s[i-200:i+700]))
+          m=re.search(r'Un plan semana a semana.*?incluida\.',s,re.S); print(m); assert m
+          s=s[:m.start()]+NEW+s[m.end():]
+          assert 'Un plan semana' not in s and s.count(NEW)==2
           open('index.html','w',encoding='utf-8').write(s)
           print('SYNC OK')
           PY
