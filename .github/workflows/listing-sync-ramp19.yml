@@ -17,7 +17,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --unshallow origin
-          test "$(git rev-parse HEAD^^^^^^| cut -c1-7)" = "bbfdfb4"
+          test "$(git rev-parse HEAD^^^^^^^| cut -c1-7)" = "bbfdfb4"
           python3 - <<'PY'
           import re, json
           EN_ID='2f0392d2-6c38-4751-8baf-01ec7aada2de'
@@ -45,7 +45,7 @@ jobs:
               p=pat(old,pid); ms=list(p.finditer(idx)); print(label,'matches',len(ms))
               assert len(ms)==1, label
               idx=p.sub(lambda m: repl_main(m,t,d), idx, count=1)
-          pat_tr=re.compile(r'"'+EN_ID+r'":\{t:"'+re.escape(OLD_ES)+r'",d:"[^}]*"\}')
+          pat_tr=re.compile(r'"'+EN_ID+r'":\{t:"'+re.escape(OLD_ES)+r'",d:".*?"\}')
           ms=list(pat_tr.finditer(idx)); print('index ES translation matches',len(ms))
           assert len(ms)==1, 'index ES translation'
           idx=pat_tr.sub('"'+EN_ID+'":{t:'+js(ES_T)+',d:'+js(ES_D)+'}', idx, count=1)
