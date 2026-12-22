@@ -13,12 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-        fetch-depth: 0
+          with:
+            fetch-depth: 0
       - name: Sync index and finder, remove workflow, push
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^^ | cut -c1-7)" = "bbfdfb4"
+          test "$(git rev-parse HEAD^^^ | cut -c1-7)" = "bbfdfb4"
           python3 - <<'PY'
           import re, json
           EN_ID='2f0392d2-6c38-4751-8baf-01ec7aada2de'
