@@ -17,7 +17,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --unshallow origin
-          test "$(git rev-parse HEAD^^^^^^^| cut -c1-7)" = "bbfdfb4"
+          test "$(git rev-parse HEAD^^^^^^^^| cut -c1-7)" = "bbfdfb4"
           python3 - <<'PY'
           import re, json
           EN_ID='2f0392d2-6c38-4751-8baf-01ec7aada2de'
@@ -32,7 +32,7 @@ jobs:
           def ctx(s, needle, label):
               idx=[m.start() for m in re.finditer(re.escape(needle), s)]
               print(label, 'count', len(idx))
-              for i in idx[:4]: print(label, repr(s[max(0,i-160):i+len(needle)+260]))
+              for i in idx[:4]: print(label, repr(s[max(0,i-160):i+len(needle)+2000]))
               return idx
           idx=open('index.html',encoding='utf-8').read()
           ctx(idx, OLD_EN, 'index OLD_EN'); ctx(idx, OLD_ES, 'index OLD_ES')
