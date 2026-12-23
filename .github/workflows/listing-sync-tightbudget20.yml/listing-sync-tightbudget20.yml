@@ -1,0 +1,104 @@
+name: Listing sync Tight-Budget Run 20
+on:
+  push:
+    paths:
+      - '.github/workflows/listing-sync-tightbudget20.yml'
+permissions:
+  contents: write
+concurrency:
+  group: listing-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync index and finder, remove workflow, push
+        run: |
+          set -euo pipefail
+          git fetch --unshallow origin
+          test "$(git rev-parse HEAD^ | cut -c1-7)" = "7392230"
+          python3 - <<'PY'
+          import re, json
+          EN_ID='69551b7c-301b-471b-a2f3-7d0051888841'
+          ES_ID='70c64f90-fc3e-4b9c-8f51-e28e5efde4dd'
+          OLD_EN='Tight-Budget Household Budget Kit'
+          OLD_ES='Presupuesto del Hogar con Poco Dinero: Kit Completo'
+          EN_T="Budget Planner Printable — Tight-Budget Household Budget Kit: Monthly Budget Worksheet, Bill Calendar by Payday & Minimum-Payments Map"
+          ES_T="Planificador de Presupuesto Imprimible — Presupuesto del Hogar con Poco Dinero: Hoja de Presupuesto Mensual, Calendario de Cuentas por Día de Pago y Mapa de Pagos Mínimos"
+          EN_D="A budget planner printable built for a tight budget — a monthly budget worksheet, a bill calendar matched to your paydays, and a minimum-payments map that protects your floor, so every bill is covered before the month starts. Spending categories and a 10-minute weekly check-in keep the plan honest. One rule runs the whole kit: if the month doesn't balance, something moves before the month starts — never hope, borrow, or skip a minimum. For households living on tight money who want the month on paper, in one place. Instant download: 6-page PDF to print and fill in by hand, plus an editable spreadsheet twin with the same worksheets ready to type into. General budgeting education — not financial advice."
+          ES_D="Un planificador de presupuesto imprimible pensado para un presupuesto ajustado: una hoja de presupuesto mensual, un calendario de cuentas emparejado con tus días de pago y un mapa de pagos mínimos que protege tu piso, para que cada cuenta quede cubierta antes de que empiece el mes. Las categorías de gasto y una revisión semanal de 10 minutos mantienen el plan honesto. Una sola regla mueve todo el kit: si el mes no cuadra, algo se mueve antes de que empiece el mes — nunca esperar a ver qué pasa, pedir prestado ni saltarse un mínimo. Para hogares con poco dinero que quieren el mes en papel, en un solo lugar. Descarga inmediata: PDF de 6 páginas para imprimir y completar a mano, más una versión editable en hoja de cálculo con las mismas hojas listas para escribir. Educación general sobre presupuestos — no es asesoría financiera."
+          def js(s): return json.dumps(s, ensure_ascii=False)
+          def ctx(s, needle, label):
+              idx=[m.start() for m in re.finditer(re.escape(needle), s)]
+              print(label, 'count', len(idx))
+              for i in idx[:4]: print(label, repr(s[max(0,i-160):i+len(needle)+2000]))
+              return idx
+          idx=open('index.html',encoding='utf-8').read()
+          ctx(idx, OLD_EN, 'index OLD_EN'); ctx(idx, OLD_ES, 'index OLD_ES')
+          ctx(idx, EN_ID, 'index EN_ID'); ctx(idx, ES_ID, 'index ES_ID')
+          def pat(old, pid):
+              return re.compile(r'\{t:"'+re.escape(old)+r'",p:(9(?:\.0)?),c:"([^"]*)",pg:(\d+),d:"[^"]*",u:B\+"'+pid+r'",i:"([^"]*)"\}')
+          def repl_main(m, t, d):
+              return '{t:'+js(t)+',p:'+m.group(1)+',c:'+js(m.group(2))+',pg:'+m.group(3)+',d:'+js(d)+',u:B+"'+(EN_ID if t==EN_T else ES_ID)+'",i:'+js(m.group(4))+' }'.replace(' }','}')
+          for old,pid,t,d,label in [(OLD_EN,EN_ID,EN_T,EN_D,'index EN main'),(OLD_ES,ES_ID,ES_T,ES_D,'index ES main')]:
+              p=pat(old,pid); ms=list(p.finditer(idx)); print(label,'matches',len(ms))
+              assert len(ms)==1, label
+              idx=p.sub(lambda m: repl_main(m,t,d), idx, count=1)
+          idx=idx.replace(OLD_EN,EN_T).replace(OLD_ES,ES_T); print('counts',idx.count(EN_T),idx.count(ES_T),idx.count(EN_D),idx.count(ES_D)); assert OLD_EN not in idx and OLD_ES not in idx
+          assert idx.count(EN_T)>=1 and idx.count(ES_T)>=1
+          assert idx.count(EN_D)==1 and idx.count(ES_D)==1
+          fin=open('finder.html',encoding='utf-8').read()
+          ctx(fin, OLD_EN, 'finder OLD_EN'); ctx(fin, OLD_ES, 'finder OLD_ES')
+          ctx(fin, EN_ID, 'finder EN_ID'); ctx(fin, ES_ID, 'finder ES_ID')
+          def objs(s):
+              out=[]
+              for m in re.finditer(r'\{[^{}]*\}', s):
+                  try: o=json.loads(m.group(0))
+                  except Exception: continue
+                  if isinstance(o,dict) and 't' in o: out.append((m.start(),m.end(),o))
+              return out
+          def find(s,pid):
+              return [(a,b,o) for a,b,o in objs(s) if pid in json.dumps(o,ensure_ascii=False)]
+          en=find(fin,EN_ID); es=find(fin,ES_ID)
+          print('finder EN objs',len(en),[o for _,_,o in en])
+          print('finder ES objs',len(es),[o for _,_,o in es])
+          assert len(en)==1
+          a,b,o=en[0]; assert o.get('t')==OLD_EN and float(o.get('p'))==9.0
+          o2=dict(o); o2['t']=EN_T; o2['d']=EN_D; o2['p']=9.0
+          if 'lg' in o2: o2['lg']='en'
+          new_en=json.dumps(o2,ensure_ascii=False,separators=(',',':'))
+          if len(es)==1:
+              a2,b2,oe=es[0]; assert oe.get('t')==OLD_ES and float(oe.get('p'))==9.0
+              oe2=dict(oe); oe2['t']=ES_T; oe2['d']=ES_D; oe2['p']=9.0; oe2['lg']='es'
+              new_es=json.dumps(oe2,ensure_ascii=False,separators=(',',':'))
+              spans=sorted([(a,b,new_en),(a2,b2,new_es)],reverse=True)
+              for x,y,txt in spans: fin=fin[:x]+txt+fin[y:]
+          elif len(es)==0:
+              oe2=dict(o2)
+              for k,v in list(oe2.items()):
+                  if isinstance(v,str) and EN_ID in v: oe2[k]=v.replace(EN_ID,ES_ID)
+              oe2['t']=ES_T; oe2['d']=ES_D; oe2['p']=9.0; oe2['lg']='es'
+              if not any(ES_ID in str(v) for v in oe2.values()): oe2['href']='https://shop.beacons.ai/christopherdewitt/'+ES_ID
+              new_es=json.dumps(oe2,ensure_ascii=False,separators=(',',':'))
+              fin=fin[:a]+new_en+','+new_es+fin[b:]
+              print('finder ES added mirroring EN',oe2)
+          else:
+              raise AssertionError('finder ES objs !=0/1')
+          assert OLD_EN not in fin and OLD_ES not in fin
+          assert fin.count(EN_T)==1 and fin.count(ES_T)==1
+          assert fin.count(EN_D)==1 and fin.count(ES_D)==1
+          assert len(find(fin,EN_ID))==1 and len(find(fin,ES_ID))==1
+          open('index.html','w',encoding='utf-8').write(idx)
+          open('finder.html','w',encoding='utf-8').write(fin)
+          print('SYNC OK')
+          PY
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/listing-sync-tightbudget20.yml
+          git add index.html finder.html
+          git diff --cached --stat
+          git commit -m "Sync Tight-Budget EN/ES titles and leads (Run 20)"
+          git push origin HEAD:main
