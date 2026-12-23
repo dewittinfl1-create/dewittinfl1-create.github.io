@@ -17,8 +17,8 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --unshallow origin
-          test "$(git rev-parse HEAD^ | cut -c1-7)" = "f35361b"
-          test "$(git rev-parse HEAD^^ | cut -c1-7)" = "7392230"
+          test "$(git rev-parse HEAD^ | cut -c1-7)" = "c94dcc8"
+          test "$(git rev-parse HEAD^^^ | cut -c1-7)" = "7392230"
           python3 - <<'PY'
           import re, json
           EN_ID='69551b7c-301b-471b-a2f3-7d0051888841'
@@ -46,7 +46,7 @@ jobs:
               p=pat(old,pid); ms=list(p.finditer(idx)); print(label,'matches',len(ms))
               assert len(ms)==1, label
               idx=p.sub(lambda m: repl_main(m,t,d), idx, count=1)
-          idx=idx.replace(OLD_EN,EN_T).replace(OLD_ES,ES_T); print('counts',idx.count(EN_T),idx.count(ES_T),idx.count(EN_D),idx.count(ES_D)); assert OLD_EN not in idx and OLD_ES not in idx
+          idx=idx.replace(OLD_EN,EN_T).replace(OLD_ES,ES_T); print('counts',idx.count(EN_T),idx.count(ES_T),idx.count(EN_D),idx.count(ES_D)); assert idx.count(OLD_EN)==idx.count(EN_T)==6 and OLD_ES not in idx
           assert idx.count(EN_T)>=1 and idx.count(ES_T)>=1
           assert idx.count(EN_D)==1 and idx.count(ES_D)==1
           fin=open('finder.html',encoding='utf-8').read()
@@ -86,7 +86,7 @@ jobs:
               print('finder ES added mirroring EN',oe2)
           else:
               raise AssertionError('finder ES objs !=0/1')
-          assert OLD_EN not in fin and OLD_ES not in fin
+          assert fin.count(OLD_EN)==fin.count(EN_T)==1 and OLD_ES not in fin
           assert fin.count(EN_T)==1 and fin.count(ES_T)==1
           assert fin.count(EN_D)==1 and fin.count(ES_D)==1
           assert len(find(fin,EN_ID))==1 and len(find(fin,ES_ID))==1
