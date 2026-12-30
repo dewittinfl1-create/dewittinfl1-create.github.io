@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16222f">
+<title>Chris's Van List Check</title>
+<style>
+:root{--navy:#16222f;--navy2:#1e3042;--sky:#A5E3FF;--blue:#38BDF8;--deep:#2563EB;--amber:#FFC24B;--text:#eaf4ff;--muted:#9db8cc;--card:#1b2c3d;--line:#2b4359;--danger:#ff6b6b;--ok:#4ade80}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--navy),#101a24);color:var(--text);min-height:100vh;padding-bottom:90px}
+header{padding:20px 16px 12px;text-align:center;background:radial-gradient(ellipse at 50% -20%,rgba(56,189,248,.35),transparent 65%)}
+header .van{font-size:44px}
+h1{font-size:26px;background:linear-gradient(90deg,var(--sky),var(--blue),var(--deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+main{max-width:760px;margin:0 auto;padding:0 14px}
+.toolbar{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+input[type=search],input[type=text],textarea,select{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:16px;width:100%}
+.toolbar input{flex:1;min-width:160px}
+button{background:linear-gradient(135deg,var(--blue),var(--deep));color:#fff;border:none;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer}
+button.ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}
+button.danger{background:#3d1f24;color:var(--danger);border:1px solid #6b2b33}
+button:active{transform:scale(.98)}
+.van-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;gap:14px;cursor:pointer;align-items:center}
+.van-card img.cover{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--navy2)}
+.van-card .ph{width:72px;height:72px;border-radius:12px;background:var(--navy2);display:flex;align-items:center;justify-content:center;font-size:34px;flex:none}
+.van-card h2{font-size:19px}
+.meta{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}
+.badge{display:inline-block;background:rgba(255,194,75,.15);color:var(--amber);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:50px 20px;line-height:1.7}
+.fab{position:fixed;bottom:20px;right:20px;border-radius:99px;padding:16px 22px;font-size:16px;box-shadow:0 8px 24px rgba(37,99,235,.5);z-index:5}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+section h3{margin-bottom:12px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
+.thumb{position:relative;border-radius:12px;overflow:hidden;background:var(--navy2);aspect-ratio:1;cursor:pointer}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .dur{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px}
+.thumb .cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-size:11px;padding:14px 7px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comment{border-left:3px solid var(--blue);padding:8px 12px;margin-bottom:10px;background:rgba(56,189,248,.06);border-radius:0 10px 10px 0}
+.comment .when{color:var(--muted);font-size:12px;margin-bottom:3px}
+.check{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+.check:last-child{border:none}
+.check input{width:24px;height:24px;accent-color:var(--blue)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row button{flex:1;min-width:120px}
+dialog{background:var(--navy2);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:92vw;width:460px;margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h3{margin-bottom:14px}
+dialog label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.viewer img,.viewer video{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000}
+.back{background:none;border:none;color:var(--blue);font-size:16px;padding:14px 0 4px;cursor:pointer;font-weight:600}
+.note{color:var(--muted);font-size:13px;line-height:1.6}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--navy2);border:1px solid var(--blue);color:var(--text);padding:12px 20px;border-radius:99px;z-index:50;display:none;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="van">🚐</div>
+  <h1>Chris's Van List Check</h1>
+  <div class="sub">Damage photos, videos &amp; notes — private, on this device only 🔒</div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<dialog id="vanDialog">
+  <h3 id="vanDialogTitle">Add van</h3>
+  <label>Van name (e.g. EDV 1, EDV 2, Rental — Penske 12)</label>
+  <input type="text" id="vanName" placeholder="EDV 1">
+  <label>Type</label>
+  <select id="vanType"><option>EDV</option><option>Rental</option><option>Other</option></select>
+  <label>Notes</label>
+  <textarea id="vanNotes" rows="3" placeholder="Anything to remember about this van…"></textarea>
+  <div class="row"><button class="ghost" onclick="closeDlg('vanDialog')">Cancel</button><button id="vanSave">Save van</button></div>
+</dialog>
+
+<dialog id="viewer" class="viewer">
+  <div id="viewerMedia"></div>
+  <label style="display:block;font-size:13px;color:var(--muted);margin:12px 0 5px">Caption</label>
+  <input type="text" id="viewerCaption" placeholder="e.g. Dent, driver door">
+  <div class="meta" id="viewerMeta" style="margin-top:8px"></div>
+  <div class="row">
+    <button class="ghost" id="viewerShare">Share</button>
+    <button class="danger" id="viewerDelete">Delete</button>
+    <button id="viewerSave">Save caption</button>
+  </div>
+  <div class="row"><button class="ghost" onclick="closeDlg('viewer')">Close</button></div>
+</dialog>
+
+<input type="file" id="mediaInput" accept="image/*,video/*" multiple hidden>
+<input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="videoInput" accept="video/*" capture="environment" hidden>
+<input type="file" id="importInput" accept=".json,.zip,application/json,application/zip" hidden>
+
+<script>
+"use strict";
+const CHECKLIST=["Walk-around done","Tires & wheels","Mirrors","Lights","Bumpers","Doors open/close","Interior clean","No new damage","Fuel / charge level noted","Keys returned"];
+let db, vans=[], currentId=null, editingId=null, viewingMedia=null;
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmtDate=t=>new Date(t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",3200)}
+function closeDlg(id){document.getElementById(id).close()}
+
+/* ---------- IndexedDB ---------- */
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open("chris-van-list-check",1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore("vans",{keyPath:"id"})};
+  r.onsuccess=()=>{db=r.result;res()}; r.onerror=()=>rej(r.error);
+})}
+const store=(mode)=>db.transaction("vans",mode).objectStore("vans");
+function loadAll(){return new Promise(res=>{const q=store("readonly").getAll();q.onsuccess=()=>{vans=q.result.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));res()}})}
+function saveVan(v,opts={}){if(opts.stamp!==false)v.updatedAt=Date.now();
+  return new Promise(res=>{const q=store("readwrite").put(v);q.onsuccess=()=>{res();if(opts.sync!==false)scheduleSync()}})}
+function deleteVanRaw(id){return new Promise(res=>{const q=store("readwrite").delete(id);q.onsuccess=res})}
+async function deleteVan(id){const v=vans.find(x=>x.id===id);
+  if(v){const t=localTombstones().filter(x=>x.unitId.toLowerCase()!==v.name.toLowerCase());
+    t.push({unitId:v.name,deletedAt:Date.now()});saveTombstones(t)}
+  await deleteVanRaw(id);scheduleSync()}
+const cur=()=>vans.find(v=>v.id===currentId);
+const mediaURL=m=>URL.createObjectURL(m.blob);
+
+/* ---------- List view ---------- */
+function renderList(){
+  currentId=null;
+  const q=($("#search")?.value||"").toLowerCase();
+  const shown=vans.filter(v=>v.name.toLowerCase().includes(q)||(v.notes||"").toLowerCase().includes(q));
+  $("#app").innerHTML=`
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="🔍 Search vans…" value="${q.replace(/"/g,"&quot;")}" oninput="renderListKeepFocus()">
+      <button class="ghost" onclick="exportBackup()">⬇ Backup</button>
+      <button class="ghost" onclick="exportAppBackup()">⬇ Backup for app</button>
+      <button class="ghost" onclick="document.getElementById('importInput').click()">⬆ Restore</button>
+    </div>
+    ${shown.length?shown.map(v=>{
+      const cover=v.media.find(m=>m.kind==="photo");
+      const p=v.media.filter(m=>m.kind==="photo").length, vd=v.media.length-p;
+      const done=CHECKLIST.filter((_,i)=>v.checklist[i]).length;
+      return `<div class="van-card" onclick="openVan('${v.id}')">
+        ${cover?`<img class="cover" src="${mediaURL(cover)}">`:`<div class="ph">🚐</div>`}
+        <div><h2>${esc(v.name)} <span class="badge">${esc(v.type)}</span></h2>
+        <div class="meta">📷 ${p} photo${p===1?"":"s"}${vd?` · 🎥 ${vd} video${vd===1?"":"s"}`:""} · 💬 ${v.comments.length} comment${v.comments.length===1?"":"s"}<br>✅ Inspection ${done}/${CHECKLIST.length}${v.notes?`<br>${esc(v.notes.slice(0,80))}`:""}</div></div>
+      </div>`}).join("")
+    :`<div class="empty">🚐<br><b>No vans yet.</b><br>Tap “＋ Add van” and create EDV 1,<br>EDV 2, rentals — as many as you need.</div>`}
+    <section style="margin-top:16px">
+      <h3>🔄 Google Drive sync</h3>
+      <p class="note" id="syncStatus">${syncStatusLine()}</p>
+      <p class="note">Keeps this page and the Android app synchronized through the visible Drive folder “Chris Van List Check Sync”. One-time setup: paste the Google OAuth Web client ID.</p>
+      <div class="row">
+        <input type="text" id="syncClientId" placeholder="OAuth Web client ID" value="${esc(syncClientId())}" style="flex:2;min-width:180px">
+        <button onclick="onSyncTap()">🔄 Sync now</button>
+      </div>
+    </section>
+    <p class="note" style="margin-top:16px">🔒 Everything stays in this browser on this device — nothing is uploaded anywhere. Browser storage can be cleared, so tap <b>Backup</b> regularly and keep the file somewhere safe. <b>Backup for app</b> makes a file the Android app restores, and <b>Restore</b> here accepts app backups too — the two are linked by file.</p>
+    <button class="fab" onclick="addVan()">＋ Add van</button>`;
+}
+function renderListKeepFocus(){const v=$("#search").value;renderList();const s=$("#search");s.focus();s.setSelectionRange(v.length,v.length)}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Van detail ---------- */
+function openVan(id){currentId=id;renderVan()}
+function renderVan(){
+  const v=cur(); if(!v)return renderList();
+  const p=v.media.filter(m=>m.kind==="photo").length, vd=v.media.length-p;
+  const media=[...v.media].sort((a,b)=>b.taken-a.taken);
+  $("#app").innerHTML=`
+    <button class="back" onclick="renderList()">‹ All vans</button>
+    <section>
+      <h3 style="font-size:22px">${esc(v.name)} <span class="badge">${esc(v.type)}</span></h3>
+      ${v.notes?`<p class="note">${esc(v.notes)}</p>`:""}
+      <div class="row">
+        <button class="ghost" onclick="editVan()">✏️ Edit</button>
+        <button class="ghost" onclick="shareVan()">📤 Share summary</button>
+        <button class="danger" onclick="removeVan()">🗑 Remove van</button>
+      </div>
+    </section>
+    <section>
+      <h3>Damage photos &amp; videos (${v.media.length})</h3>
+      <div class="row" style="margin:0 0 14px">
+        <button onclick="document.getElementById('cameraInput').click()">📷 Take photo</button>
+        <button onclick="document.getElementById('videoInput').click()">🎥 Record video</button>
+        <button class="ghost" onclick="document.getElementById('mediaInput').click()">🖼 Choose files</button>
+      </div>
+      ${media.length?`<div class="grid">${media.map(m=>`
+        <div class="thumb" onclick="viewMedia('${m.id}')">
+          ${m.kind==="video"?`<video src="${mediaURL(m)}" muted preload="metadata"></video><span class="dur">▶ video</span>`
+                            :`<img src="${mediaURL(m)}" loading="lazy">`}
+          ${m.caption?`<span class="cap">${esc(m.caption)}</span>`:""}
+        </div>`).join("")}</div>`
+      :`<p class="note">No damage photos or videos yet. Add the first one above.</p>`}
+    </section>
+    <section>
+      <h3>✅ Inspection checklist</h3>
+      ${CHECKLIST.map((c,i)=>`<label class="check"><input type="checkbox" ${v.checklist[i]?"checked":""} onchange="toggleCheck(${i},this.checked)">${c}</label>`).join("")}
+      <div class="row"><button class="ghost" onclick="resetChecklist()">↺ Reset checklist</button></div>
+    </section>
+    <section>
+      <h3>💬 Comments</h3>
+      ${[...v.comments].sort((a,b)=>b.at-a.at).map(c=>`<div class="comment"><div class="when">${fmtDate(c.at)}</div>${esc(c.text)}</div>`).join("")||'<p class="note">No comments yet.</p>'}
+      <textarea id="newComment" rows="2" placeholder="Add a dated comment…" style="margin-top:10px"></textarea>
+      <div class="row"><button onclick="addComment()">Add comment</button></div>
+    </section>`;
+  window.scrollTo(0,0);
+}
+
+/* ---------- Van CRUD ---------- */
+function addVan(){editingId=null;$("#vanDialogTitle").textContent="Add van";$("#vanName").value="";$("#vanType").value="EDV";$("#vanNotes").value="";$("#vanDialog").showModal()}
+function editVan(){const v=cur();editingId=v.id;$("#vanDialogTitle").textContent="Edit van";$("#vanName").value=v.name;$("#vanType").value=v.type;$("#vanNotes").value=v.notes||"";$("#vanDialog").showModal()}
+$("#vanSave").onclick=async()=>{
+  const name=$("#vanName").value.trim(); if(!name)return toast("Give the van a name first 🚐");
+  if(editingId){const v=vans.find(x=>x.id===editingId);v.name=name;v.type=$("#vanType").value;v.notes=$("#vanNotes").value.trim();await saveVan(v)}
+  else{const v={id:uid(),name,type:$("#vanType").value,notes:$("#vanNotes").value.trim(),media:[],comments:[],checklist:{},created:Date.now()};await saveVan(v);currentId=v.id}
+  closeDlg("vanDialog");await loadAll();currentId?renderVan():renderList();toast("Saved ✅");
+};
+async function removeVan(){const v=cur();if(!confirm(`Remove ${v.name} and all its photos, videos and comments? This cannot be undone.`))return;await deleteVan(v.id);await loadAll();renderList();toast("Van removed")}
+async function toggleCheck(i,on){const v=cur();v.checklist[i]=on;await saveVan(v)}
+async function resetChecklist(){const v=cur();v.checklist={};await saveVan(v);renderVan()}
+async function addComment(){const t=$("#newComment").value.trim();if(!t)return;const v=cur();v.comments.push({id:uid(),text:t,at:Date.now()});await saveVan(v);renderVan();toast("Comment added 💬")}
+
+/* ---------- Media ---------- */
+async function addFiles(files){
+  const v=cur();if(!v||!files.length)return;
+  for(const f of files){
+    v.media.push({id:uid(),kind:f.type.startsWith("video")?"video":"photo",blob:f,caption:"",taken:Date.now(),name:f.name});
+  }
+  await saveVan(v);renderVan();toast(`Added ${files.length} item${files.length===1?"":"s"} 📷`);
+}
+for(const id of["mediaInput","cameraInput","videoInput"]){
+  document.getElementById(id).addEventListener("change",e=>{addFiles([...e.target.files]);e.target.value=""});
+}
+function viewMedia(id){
+  const v=cur();viewingMedia=v.media.find(m=>m.id===id);const m=viewingMedia;
+  $("#viewerMedia").innerHTML=m.kind==="video"
+    ?`<video src="${mediaURL(m)}" controls autoplay playsinline></video>`
+    :`<img src="${mediaURL(m)}">`;
+  $("#viewerCaption").value=m.caption||"";
+  $("#viewerMeta").textContent=`${m.kind==="video"?"🎥 Video":"📷 Photo"} · ${fmtDate(m.taken)}`;
+  $("#viewer").showModal();
+}
+$("#viewerSave").onclick=async()=>{viewingMedia.caption=$("#viewerCaption").value.trim();await saveVan(cur());closeDlg("viewer");renderVan();toast("Caption saved ✅")};
+$("#viewerDelete").onclick=async()=>{
+  if(!confirm("Delete this item?"))return;
+  const v=cur();v.media=v.media.filter(m=>m.id!==viewingMedia.id);
+  await saveVan(v);closeDlg("viewer");renderVan();toast("Deleted");
+};
+$("#viewerShare").onclick=async()=>{
+  const m=viewingMedia;
+  const file=new File([m.blob],m.name||(m.kind==="video"?"damage.mp4":"damage.jpg"),{type:m.blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:cur().name,text:m.caption||cur().name})}catch(e){}
+  }else{
+    const a=document.createElement("a");a.href=mediaURL(m);a.download=file.name;a.click();
+    toast("Sharing not supported here — file downloaded instead");
+  }
+};
+async function shareVan(){
+  const v=cur();
+  const lines=[`🚐 ${v.name} (${v.type})`,v.notes||"",
+    `📷 ${v.media.filter(m=>m.kind==="photo").length} damage photos · 🎥 ${v.media.filter(m=>m.kind==="video").length} videos`,
+    ...[...v.media].sort((a,b)=>b.taken-a.taken).map(m=>`• ${fmtDate(m.taken)} — ${m.caption||(m.kind==="video"?"video":"photo")}`),
+    ...[...v.comments].sort((a,b)=>b.at-a.at).map(c=>`💬 ${fmtDate(c.at)}: ${c.text}`)].filter(Boolean);
+  const text=lines.join("\n");
+  if(navigator.share){try{await navigator.share({title:v.name,text});return}catch(e){}}
+  await navigator.clipboard.writeText(text).catch(()=>{});
+  toast("Summary copied — paste it anywhere 📋");
+}
+
+/*BRIDGE-PURE-START*/
+/* ---------- App <-> Web bridge (Dec 30, 2026) ----------
+   One shared interchange shape ("bridge") so the Android app and
+   this web version can restore each other's backups:
+   - App backup zip: manifest.json + vancheck.db + bridge.json
+     + photos/<file>. Older app zips (no bridge.json) still import
+     here by reading the SQLite database directly.
+   - Web "Backup for app" zip: manifest.json + bridge.json
+     + photos/<file> (app v1.6.2+ restores it; older app refuses).
+   - Web JSON backup: app v1.6.2+ restores it too.
+   No server, no sync — the file is the bridge. */
+const WEB_CHECK_TO_APP={1:"tires",2:"mirrors",3:"lights",4:"body",5:"doors",6:"interior",8:"fluids"};
+const APP_CHECK_TO_WEB={tires:1,mirrors:2,lights:3,body:4,doors:5,interior:6,fluids:8};
+const WEB_CHECK_LABELS=["Walk-around done","Tires & wheels","Mirrors","Lights","Bumpers","Doors open/close","Interior clean","No new damage","Fuel / charge level noted","Keys returned"];
+
+/* --- CRC32 + minimal zip writer (stored, no compression) --- */
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC_TABLE[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipWriteStored(entries){
+  const enc=new TextEncoder();const chunks=[];const central=[];let offset=0;
+  const u16=n=>new Uint8Array([n&255,(n>>>8)&255]);
+  const u32=n=>new Uint8Array([n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]);
+  for(const e of entries){
+    const name=enc.encode(e.name),data=e.data,crc=crc32(data);
+    const local=[u32(0x04034b50),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data];
+    for(const c of local)chunks.push(c);
+    central.push([u32(0x02014b50),u16(20),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);
+    offset+=local.reduce((s,c)=>s+c.length,0);
+  }
+  let cdSize=0;for(const c of central)for(const p of c){chunks.push(p);cdSize+=p.length}
+  chunks.push(u32(0x06054b50),u16(0),u16(0),u16(entries.length),u16(entries.length),u32(cdSize),u32(offset),u16(0));
+  return new Blob(chunks,{type:"application/zip"});
+}
+
+/* --- Minimal zip reader (stored + deflate via DecompressionStream) --- */
+async function zipRead(buffer){
+  const bytes=new Uint8Array(buffer),dv=new DataView(buffer);
+  let eocd=-1;
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-22-65536);i--){
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}
+  }
+  if(eocd<0)throw new Error("not a zip");
+  const count=dv.getUint16(eocd+10,true);let p=dv.getUint32(eocd+16,true);
+  const out=new Map();const dec=new TextDecoder();
+  for(let n=0;n<count;n++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error("bad zip directory");
+    const method=dv.getUint16(p+10,true),compSize=dv.getUint32(p+20,true);
+    const nameLen=dv.getUint16(p+28,true),extraLen=dv.getUint16(p+30,true),commentLen=dv.getUint16(p+32,true);
+    const localOff=dv.getUint32(p+42,true);
+    const name=dec.decode(bytes.subarray(p+46,p+46+nameLen));
+    p+=46+nameLen+extraLen+commentLen;
+    if(name.endsWith("/"))continue;
+    if(dv.getUint32(localOff,true)!==0x04034b50)throw new Error("bad zip entry");
+    const lName=dv.getUint16(localOff+26,true),lExtra=dv.getUint16(localOff+28,true);
+    const start=localOff+30+lName+lExtra;
+    const comp=bytes.subarray(start,start+compSize);
+    let data;
+    if(method===0)data=new Uint8Array(comp);
+    else if(method===8){
+      const stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      data=new Uint8Array(await new Response(stream).arrayBuffer());
+    }else throw new Error("unsupported zip compression "+method);
+    out.set(name,data);
+  }
+  return out;
+}
+
+/* --- Minimal read-only SQLite reader (table b-trees only) ---
+   Enough for the app's vancheck.db: vans/photos/comments/
+   inspections/inspection_items. Handles interior pages, overflow
+   pages, all serial types, UTF-8/16 text. */
+function sqliteReadTables(bytes){
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const magic=new TextDecoder().decode(bytes.subarray(0,16));
+  if(!magic.startsWith("SQLite format 3"))throw new Error("not a SQLite database");
+  let pageSize=dv.getUint16(16,false);if(pageSize===1)pageSize=65536;
+  const reserved=bytes[20],usable=pageSize-reserved;
+  const encoding=dv.getUint32(56,false);
+  const textDec=new TextDecoder(encoding===2?"utf-16le":encoding===3?"utf-16be":"utf-8");
+  const varint=(off,arr)=>{arr=arr||bytes;let v=0n;for(let i=0;i<9;i++){const b=arr[off+i];if(i===8){v=(v<<8n)|BigInt(b);return[Number(v),off+9]}v=(v<<7n)|BigInt(b&0x7F);if(!(b&0x80))return[Number(v),off+i+1]}return[0,off]};
+  function record(payload,rowid){
+    const[hdrLen,afterLen]=varint(0,payload.data);let p=afterLen;const types=[];
+    while(p<hdrLen){const[t,np]=varint(p,payload.data);types.push(t);p=np}
+    let q=hdrLen;const vals=[];
+    const readBytes=(len)=>{const out=new Uint8Array(len);let got=0;let cur=q;
+      // payload.data is the fully reassembled payload, so this is simple:
+      out.set(payload.data.subarray(cur,cur+len));q+=len;return out};
+    for(const t of types){
+      if(t===0)vals.push(null);
+      else if(t>=1&&t<=6){const len=[0,1,2,3,4,6,8][t];let v=0n;const b=readBytes(len);for(const x of b)v=(v<<8n)|BigInt(x);
+        if(len&&b[0]&0x80)v-=1n<<BigInt(len*8);vals.push(Number(v))}
+      else if(t===7){const b=readBytes(8);vals.push(new DataView(b.buffer).getFloat64(0,false))}
+      else if(t===8)vals.push(0);
+      else if(t===9)vals.push(1);
+      else if(t>=13&&t%2===1){vals.push(textDec.decode(readBytes((t-13)/2)))}
+      else if(t>=12&&t%2===0){vals.push(readBytes((t-12)/2))}
+      else vals.push(null);
+    }
+    return vals;
+  }
+  function payloadAt(off,payloadLen){
+    const maxLocal=usable-35;let local;
+    if(payloadLen<=maxLocal)local=payloadLen;
+    else{const minLocal=((usable-12)*32/255|0)-23;local=minLocal+(payloadLen-minLocal)%(usable-4);if(local>maxLocal)local=minLocal}
+    const data=new Uint8Array(payloadLen);
+    data.set(bytes.subarray(off,off+Math.min(local,payloadLen)));
+    if(payloadLen>local){
+      let ovf=dv.getUint32(off+local,false);let got=local;
+      while(ovf&&got<payloadLen){
+        const base=(ovf-1)*pageSize;const next=dv.getUint32(base,false);
+        const take=Math.min(usable-4,payloadLen-got);
+        data.set(bytes.subarray(base+4,base+4+take),got);got+=take;ovf=next;
+      }
+    }
+    return{data,off:0};
+  }
+  function readTable(rootPage){
+    const rows=[];
+    const walk=(page)=>{
+      const base=(page-1)*pageSize,hdr=base+(page===1?100:0);
+      const type=bytes[hdr],nCells=dv.getUint16(hdr+3,false);
+      const cellPtrs=hdr+(type===5?12:8);
+      for(let i=0;i<nCells;i++){
+        const cell=base+dv.getUint16(cellPtrs+i*2,false);
+        if(type===5){walk(dv.getUint32(cell,false))}
+        else if(type===13){
+          const[payloadLen,p1]=varint(cell);const[rowid,p2]=varint(p1);
+          rows.push({rowid,vals:record(payloadAt(p2,payloadLen),rowid)});
+        }
+      }
+      if(type===5)walk(dv.getUint32(hdr+8,false));
+    };
+    if(rootPage>0)walk(rootPage);
+    return rows;
+  }
+  const master=readTable(1);
+  const tables={};
+  for(const r of master){
+    const[type,name,,rootpage,sql]=r.vals;
+    if(type!=="table"||!rootpage)continue;
+    // Column names from CREATE TABLE, in order.
+    let cols=[];
+    if(sql){const inner=sql.slice(sql.indexOf("(")+1,sql.lastIndexOf(")"));
+      let depth=0,cur="";const parts=[];
+      for(const ch of inner){if(ch==="(")depth++;if(ch===")")depth--;
+        if(ch===","&&depth===0){parts.push(cur);cur=""}else cur+=ch}
+      if(cur.trim())parts.push(cur);
+      cols=parts.map(s=>s.trim().split(/\s+/)[0].replace(/["`[\]]/g,""))
+        .filter(c=>!/^(PRIMARY|UNIQUE|CHECK|FOREIGN|CONSTRAINT)$/i.test(c));
+    }
+    tables[name]=readTable(rootpage).map(r=>{
+      const obj={};
+      cols.forEach((c,i)=>{obj[c]=r.vals[i]===null&&/^(INTEGER)$/i.test("")?r.rowid:r.vals[i]});
+      if(cols.length&&obj[cols[0]]===null)obj[cols[0]]=r.rowid; // INTEGER PRIMARY KEY alias
+      obj._rowid=r.rowid;return obj;
+    });
+  }
+  return tables;
+}
+
+/* --- Bridge conversions --- */
+function bridgeFromAppDb(t){
+  const itemsByInsp={};
+  for(const it of t.inspection_items||[])(itemsByInsp[it.inspection_id]=itemsByInsp[it.inspection_id]||{})[it.item_key]=it.status;
+  return{app:"cassidy-van-check",bridge:1,vans:(t.vans||[]).map(v=>({
+    unitId:v.unit_id,nickname:v.nickname||"",notes:v.notes||"",coverFile:v.cover_file||null,createdAt:v.created_at||0,
+    media:(t.photos||[]).filter(p=>p.van_id===v._id).map(p=>({fileName:p.file_name,kind:p.kind||"photo",caption:p.caption||"",takenAt:p.taken_at||0,durationMs:p.duration_ms||0,inspectionRef:p.inspection_id||0})),
+    comments:(t.comments||[]).filter(c=>c.van_id===v._id).map(c=>({body:c.body,createdAt:c.created_at||0,editedAt:c.edited_at||0})),
+    inspections:(t.inspections||[]).filter(i=>i.van_id===v._id).map(i=>({ref:i._id,startedAt:i.started_at||0,notes:i.notes||"",items:itemsByInsp[i._id]||{}}))
+  }))};
+}
+function mimeForName(name,kind){
+  const ext=(name.split(".").pop()||"").toLowerCase();
+  return{jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",mp4:"video/mp4",mov:"video/quicktime",webm:"video/webm","3gp":"video/3gpp"}[ext]||(kind==="video"?"video/mp4":"image/jpeg");
+}
+function bridgeToWebVans(bridge,mediaBytes){
+  // mediaBytes: Map fileName -> Uint8Array (may be empty for JSON-only)
+  return (bridge.vans||[]).map(bv=>{
+    const media=(bv.media||[]).filter(m=>mediaBytes.has(m.fileName)).map(m=>({
+      id:uid(),kind:m.kind||"photo",caption:m.caption||"",taken:m.takenAt||Date.now(),
+      name:m.fileName,durationMs:m.durationMs||0,inspectionRef:m.inspectionRef||0,
+      blob:new Blob([mediaBytes.get(m.fileName)],{type:mimeForName(m.fileName,m.kind)})
+    }));
+    const inspections=bv.inspections||[];
+    let checklist=bv.checklist||null;
+    if(!checklist){
+      checklist={};
+      const latest=[...inspections].sort((a,b)=>b.startedAt-a.startedAt)[0];
+      if(latest)for(const[k,status]of Object.entries(latest.items||{})){
+        const idx=APP_CHECK_TO_WEB[k];if(idx!==undefined&&status)checklist[idx]=true;
+      }
+    }
+    const type=bv.type||(/^rental/i.test(bv.unitId||"")?"Rental":"EDV");
+    return{id:uid(),name:bv.unitId||"Van",type,notes:bv.notes||"",nickname:bv.nickname||"",
+      coverFile:bv.coverFile||null,media,inspections,
+      comments:(bv.comments||[]).map(c=>({id:uid(),text:c.body||"",at:c.createdAt||Date.now(),editedAt:c.editedAt||0})),
+      checklist,created:bv.createdAt||Date.now()};
+  });
+}
+function extForType(type,kind){
+  return{"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/heic":"heic","video/mp4":"mp4","video/quicktime":"mov","video/webm":"webm","video/3gpp":"3gp"}[type]||(kind==="video"?"mp4":"jpg");
+}
+function safeMediaName(m,used){
+  let name=(m.name||"").split(/[\\/]/).pop();
+  if(!name||used.has(name))name=`${m.id}.${extForType(m.blob?.type,m.kind)}`;
+  let base=name,i=2;while(used.has(name)){name=base.replace(/(\.[^.]+)?$/,s=>`-${i++}${s}`)}
+  used.add(name);return name;
+}
+function webVanToBridge(v,usedNames){
+  const media=v.media.map(m=>({fileName:safeMediaName(m,usedNames),kind:m.kind,caption:m.caption||"",
+    takenAt:m.taken||0,durationMs:m.durationMs||0,inspectionRef:m.inspectionRef||0,_blob:m.blob}));
+  let inspections=(v.inspections||[]).map(i=>({ref:i.ref,startedAt:i.startedAt,notes:i.notes||"",items:{...(i.items||{})}}));
+  const checked=Object.keys(v.checklist||{}).filter(k=>v.checklist[k]).map(Number);
+  if(checked.length){
+    if(!inspections.length){
+      const items={},unmapped=[];
+      for(const idx of checked){const key=WEB_CHECK_TO_APP[idx];
+        if(key)items[key]=1;else unmapped.push(WEB_CHECK_LABELS[idx])}
+      inspections=[{ref:1,startedAt:v.created||Date.now(),
+        notes:unmapped.length?("Web checklist: "+unmapped.join(", ")):"",items}];
+    }else{
+      const latest=inspections.reduce((a,b)=>b.startedAt>a.startedAt?b:a);
+      for(const[idx,key]of Object.entries(WEB_CHECK_TO_APP)){
+        if(v.checklist[idx])latest.items[key]=1;else delete latest.items[key];
+      }
+    }
+  }
+  const cover=media.find(m=>m.kind==="photo");
+  return{unitId:v.name,nickname:v.nickname||"",type:v.type,notes:v.notes||"",
+    coverFile:v.coverFile&&media.some(m=>m.fileName===v.coverFile)?v.coverFile:(cover?cover.fileName:null),
+    createdAt:v.created||0,media,
+    comments:v.comments.map(c=>({body:c.text,createdAt:c.at,editedAt:c.editedAt||0})),
+    inspections,checklist:v.checklist||{}};
+}
+
+/* Merge: last-write-wins per van (identical logic in Android Sync.java).
+   Local applied second, wins ties. Tombstone newer than van deletes it. */
+function mergeSyncPayloads(local,remote){
+  const winners=new Map(),tombs=new Map();
+  for(const payload of[remote,local]){
+    if(!payload)continue;
+    for(const van of payload.vans||[]){
+      const key=(van.unitId||"").trim().toLowerCase();
+      const ts=van.updatedAt||van.createdAt||0;
+      const cur=winners.get(key);
+      if(!cur||ts>=cur.ts)winners.set(key,{van,ts});
+    }
+    for(const t of payload.tombstones||[]){
+      const key=(t.unitId||"").trim().toLowerCase();
+      if(!tombs.has(key)||t.deletedAt>tombs.get(key))tombs.set(key,t.deletedAt);
+    }
+  }
+  const vans=[...winners.entries()]
+    .filter(([key,w])=>!(tombs.has(key)&&tombs.get(key)>w.ts))
+    .map(([,w])=>w.van);
+  return{app:"cassidy-van-check",sync:1,updatedAt:Date.now(),vans,
+    tombstones:[...tombs.entries()].map(([unitId,deletedAt])=>({unitId,deletedAt}))};
+}
+/*BRIDGE-PURE-END*/
+
+/* ---------- Backup / Restore ---------- */
+const blobToB64=b=>new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.readAsDataURL(b)});
+const b64ToBlob=(b64,type)=>{const bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type})};
+async function exportBackup(){
+  toast("Building backup…");
+  const out={app:"Chris's Van List Check (web)",version:1,exported:new Date().toISOString(),vans:[]};
+  for(const v of vans){
+    const media=[];
+    for(const m of v.media)media.push({id:m.id,kind:m.kind,caption:m.caption,taken:m.taken,name:m.name,durationMs:m.durationMs||0,inspectionRef:m.inspectionRef||0,type:m.blob.type,data:await blobToB64(m.blob)});
+    out.vans.push({...v,media});
+  }
+  const blob=new Blob([JSON.stringify(out)],{type:"application/json"});
+  const d=new Date(),pad=n=>String(n).padStart(2,"0");
+  const name=`chris-van-list-check-backup-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  const file=new File([blob],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"Van List Check backup"});return}catch(e){}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  toast("Backup downloaded ⬇ Keep it somewhere safe");
+}
+async function shareOrDownload(blob,name,title){
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title});return true}catch(e){if(e&&e.name==="AbortError")return true}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  return false;
+}
+const backupStamp=()=>{const d=new Date(),pad=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`};
+/* App-compatible backup: same zip shape the Android app makes
+   (manifest + bridge.json + photos/), restorable in app v1.6.2+. */
+async function exportAppBackup(){
+  toast("Building app backup…");
+  const used=new Set();const bridgeVans=vans.map(v=>webVanToBridge(v,used));
+  const entries=[];const enc=new TextEncoder();
+  let photos=0,videos=0,comments=0,inspections=0;
+  for(const bv of bridgeVans){
+    comments+=bv.comments.length;inspections+=bv.inspections.length;
+    for(const m of bv.media){
+      if(m.kind==="video")videos++;else photos++;
+      entries.push({name:"photos/"+m.fileName,data:new Uint8Array(await m._blob.arrayBuffer())});
+      delete m._blob;
+    }
+  }
+  const now=Date.now();
+  const manifest={app:"cassidy-van-check",format:1,bridge:1,appVersion:"web",
+    createdAt:now,vans:bridgeVans.length,photos,videos,comments,inspections};
+  const bridge={app:"cassidy-van-check",bridge:1,exportedAt:now,vans:bridgeVans};
+  entries.unshift({name:"bridge.json",data:enc.encode(JSON.stringify(bridge))});
+  entries.unshift({name:"manifest.json",data:enc.encode(JSON.stringify(manifest,null,2))});
+  const blob=zipWriteStored(entries);
+  await shareOrDownload(blob,`chris-van-list-check-backup-${backupStamp()}.zip`,"Van List Check backup");
+  toast("App backup ready ⬇ Restore it in the Android app (v1.6.2+)");
+}
+async function importBridgeVans(webVans,sourceLabel){
+  const p=webVans.reduce((n,v)=>n+v.media.filter(m=>m.kind!=="video").length,0);
+  const vd=webVans.reduce((n,v)=>n+v.media.filter(m=>m.kind==="video").length,0);
+  const cm=webVans.reduce((n,v)=>n+v.comments.length,0);
+  if(!confirm(`Restore ${webVans.length} van(s) from ${sourceLabel}?\n${p} photos, ${vd} videos, ${cm} comments.\nVans with the same name will be replaced.`))return false;
+  for(const v of webVans){
+    const existing=vans.find(x=>x.name.toLowerCase()===v.name.toLowerCase());
+    if(existing)v.id=existing.id;
+    await saveVan(v);
+  }
+  await loadAll();renderList();toast("Restore complete ✅");
+  return true;
+}
+$("#importInput").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const buf=await f.arrayBuffer();
+    const head=new Uint8Array(buf.slice(0,2));
+    if(head[0]===0x50&&head[1]===0x4B){ // "PK" — app backup zip
+      const entries=await zipRead(buf);
+      const dec=new TextDecoder();
+      if(entries.has("manifest.json")){
+        const man=JSON.parse(dec.decode(entries.get("manifest.json")));
+        if(man.app&&man.app!=="cassidy-van-check")throw new Error("different app");
+      }
+      const mediaBytes=new Map();
+      for(const[name,data]of entries)
+        if(name.startsWith("photos/")&&name.length>7)mediaBytes.set(name.slice(7),data);
+      let bridge;
+      if(entries.has("bridge.json"))bridge=JSON.parse(dec.decode(entries.get("bridge.json")));
+      else if(entries.has("vancheck.db"))bridge=bridgeFromAppDb(sqliteReadTables(entries.get("vancheck.db")));
+      else throw new Error("no bridge or database in zip");
+      await importBridgeVans(bridgeToWebVans(bridge,mediaBytes),"the app backup");
+      return;
+    }
+    const data=JSON.parse(new TextDecoder().decode(buf));
+    if(data.bridge&&Array.isArray(data.vans)&&data.vans[0]&&"unitId" in data.vans[0]){
+      // Plain bridge.json without media files alongside.
+      await importBridgeVans(bridgeToWebVans(data,new Map()),"this backup");
+      return;
+    }
+    if(!Array.isArray(data.vans))throw new Error("bad file");
+    if(!confirm(`Restore ${data.vans.length} van(s) from this backup? Vans with the same name will be replaced.`))return;
+    for(const v of data.vans){
+      const existing=vans.find(x=>x.name.toLowerCase()===v.name.toLowerCase());
+      const media=(v.media||[]).map(m=>({id:m.id||uid(),kind:m.kind||"photo",caption:m.caption||"",taken:m.taken||Date.now(),name:m.name||"media",blob:b64ToBlob(m.data,m.type||"application/octet-stream")}));
+      await saveVan({id:existing?existing.id:(v.id||uid()),name:v.name,type:v.type||"EDV",notes:v.notes||"",nickname:v.nickname||"",coverFile:v.coverFile||null,inspections:v.inspections||[],media,comments:v.comments||[],checklist:v.checklist||{},created:v.created||Date.now()});
+    }
+    await loadAll();renderList();toast("Restore complete ✅");
+  }catch(err){console.error(err);toast("That file isn't a valid backup ❌")}
+});
+
+
+/* ---------- Google Drive sync (app <-> web, always synchronized) ----------
+   Same visible folder + sync.json format as the Android app.
+   Last-write-wins per van; deletions travel as tombstones.
+   Needs a Google OAuth Web client ID (one-time owner setup,
+   pasted below and kept in this browser only). */
+const SYNC_FOLDER="Chris Van List Check Sync";
+let syncToken=null,syncBusy=false,syncTimer=null;
+const syncClientId=()=>localStorage.getItem("vanSyncClientId")||"";
+function syncStatus(msg){const el=document.getElementById("syncStatus");if(el)el.textContent=msg}
+function syncStatusLine(){
+  if(!syncClientId())return "Drive sync: not set up yet";
+  const last=+localStorage.getItem("vanSyncLast")||0;
+  return "Drive sync: "+(syncToken?"on":"tap Sync to sign in")+(last?" · last synced "+fmtDate(last):" · not synced yet");
+}
+function scheduleSync(){
+  if(!syncClientId()||!syncToken)return;
+  clearTimeout(syncTimer);syncTimer=setTimeout(()=>doDriveSync(false),5000);
+}
+function localTombstones(){try{return JSON.parse(localStorage.getItem("vanSyncTombstones")||"[]")}catch(e){return[]}}
+function saveTombstones(t){localStorage.setItem("vanSyncTombstones",JSON.stringify(t))}
+function localSyncPayload(){
+  const used=new Set();
+  const bridgeVans=vans.map(v=>{const bv=webVanToBridge(v,used);bv.updatedAt=v.updatedAt||v.created||0;
+    bv.media.forEach(m=>delete m._blob);return bv});
+  return{app:"cassidy-van-check",sync:1,updatedAt:Date.now(),vans:bridgeVans,tombstones:localTombstones()};
+}
+function loadGis(){
+  return new Promise((res,rej)=>{
+    if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+    const s=document.createElement("script");
+    s.src="https://accounts.google.com/gsi/client";s.onload=res;s.onerror=rej;
+    document.head.appendChild(s);
+  });
+}
+async function driveSignIn(interactive){
+  await loadGis();
+  return new Promise((resolve,reject)=>{
+    const client=google.accounts.oauth2.initTokenClient({
+      client_id:syncClientId(),
+      scope:"https://www.googleapis.com/auth/drive",
+      callback:r=>{if(r.error)reject(new Error(r.error));else{syncToken=r.access_token;resolve()}},
+      error_callback:e=>reject(new Error(e.type||"sign-in failed"))
+    });
+    client.requestAccessToken({prompt:interactive?"consent":""});
+  });
+}
+async function driveApi(url,opts={}){
+  const r=await fetch(url,{...opts,headers:{Authorization:"Bearer "+syncToken,...(opts.headers||{})}});
+  if(!r.ok)throw new Error("Drive error "+r.status+": "+(await r.text()).slice(0,200));
+  return r;
+}
+async function driveFolder(){
+  const q=encodeURIComponent(`name='${SYNC_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const found=await (await driveApi(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`)).json();
+  if(found.files&&found.files.length)return found.files[0].id;
+  const created=await (await driveApi("https://www.googleapis.com/drive/v3/files?fields=id",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:SYNC_FOLDER,mimeType:"application/vnd.google-apps.folder"})})).json();
+  return created.id;
+}
+async function driveUpload(folderId,existingId,name,mime,blob){
+  const boundary="vancheck-"+Date.now();
+  const meta=existingId?{name}:{name,parents:[folderId]};
+  const body=new Blob([
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`,
+    blob,`\r\n--${boundary}--\r\n`],{type:`multipart/related; boundary=${boundary}`});
+  await driveApi(existingId
+    ?`https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart`
+    :"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+    {method:existingId?"PATCH":"POST",body});
+}
+async function doDriveSync(announce){
+  if(syncBusy)return;
+  if(!syncClientId()){syncStatus("Drive sync: not set up yet — paste the OAuth client ID below");return}
+  syncBusy=true;syncStatus("Drive sync: syncing…");
+  try{
+    if(!syncToken)await driveSignIn(!!announce);
+    const folderId=await driveFolder();
+    const q=encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+    const listing=await (await driveApi(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=1000`)).json();
+    const byName=new Map((listing.files||[]).map(f=>[f.name,f]));
+    let remote=null;
+    if(byName.has("sync.json")){
+      remote=await (await driveApi(`https://www.googleapis.com/drive/v3/files/${byName.get("sync.json").id}?alt=media`)).json();
+    }
+    const local=localSyncPayload();
+    const merged=mergeSyncPayloads(local,remote);
+    // Download media we don't have.
+    const mediaBytes=new Map();
+    const localByName=new Map();
+    for(const v of vans)for(const m of v.media)if(m.name)localByName.set(m.name,m.blob);
+    for(const bv of merged.vans)for(const m of bv.media||[]){
+      if(localByName.has(m.fileName)){mediaBytes.set(m.fileName,new Uint8Array(await localByName.get(m.fileName).arrayBuffer()));continue}
+      const f=byName.get(m.fileName);if(!f)continue;
+      const buf=await (await driveApi(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).arrayBuffer();
+      mediaBytes.set(m.fileName,new Uint8Array(buf));
+    }
+    // Apply merged locally (preserve updatedAt).
+    const mergedWeb=bridgeToWebVans(merged,mediaBytes);
+    mergedWeb.forEach((wv,i)=>{wv.updatedAt=merged.vans[i].updatedAt||wv.created;
+      const existing=vans.find(x=>x.name.toLowerCase()===wv.name.toLowerCase());
+      if(existing)wv.id=existing.id;});
+    const keepIds=new Set(mergedWeb.map(v=>v.id));
+    for(const v of [...vans])if(!keepIds.has(v.id))await deleteVanRaw(v.id);
+    for(const v of mergedWeb)await saveVan(v,{stamp:false,sync:false});
+    saveTombstones(merged.tombstones||[]);
+    await loadAll();
+    // Upload media Drive doesn't have.
+    const used=new Set();const uploadVans=vans.map(v=>webVanToBridge(v,used));
+    for(const bv of uploadVans)for(const m of bv.media){
+      if(!byName.has(m.fileName))await driveUpload(folderId,null,m.fileName,m._blob.type||"application/octet-stream",m._blob);
+      delete m._blob;
+    }
+    // Upload sync.json if changed.
+    const canon=o=>JSON.stringify(o,(k,v)=>k==="updatedAt"&&o===merged?undefined:v);
+    if(!remote||JSON.stringify(merged.vans)!==JSON.stringify(remote.vans)||JSON.stringify(merged.tombstones)!==JSON.stringify(remote.tombstones||[])){
+      const payload={...merged,vans:merged.vans};
+      await driveUpload(folderId,byName.get("sync.json")?.id||null,"sync.json","application/json",
+        new Blob([JSON.stringify(payload)],{type:"application/json"}));
+    }
+    localStorage.setItem("vanSyncLast",String(Date.now()));
+    syncStatus(syncStatusLine());
+    if(currentId)renderVan();else renderList();
+    if(announce)toast(`Synced ✅ ${merged.vans.length} van(s) in Drive`);
+  }catch(err){
+    console.error(err);
+    syncStatus("Drive sync failed: "+err.message);
+    if(announce)toast("Drive sync failed ❌ "+err.message);
+  }finally{syncBusy=false}
+}
+function onSyncTap(){
+  const input=document.getElementById("syncClientId");
+  if(input&&input.value.trim()&&input.value.trim()!==syncClientId()){
+    localStorage.setItem("vanSyncClientId",input.value.trim());
+  }
+  doDriveSync(true);
+}
+
+/* ---------- Boot ---------- */
+openDB().then(loadAll).then(renderList).then(()=>{if(syncClientId())doDriveSync(false)}).catch(()=>{$("#app").innerHTML='<div class="empty">This browser blocked local storage.<br>Try Chrome, or allow site data.</div>'});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
+</body>
+</html>
