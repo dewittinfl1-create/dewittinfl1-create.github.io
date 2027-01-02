@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route Pay Reality Calculator — Your True $/Hour as a Delivery/Gig Driver</title>
+<meta name="description" content="Free calculator: true hourly pay after gas, vehicle wear and unpaid time. No signup, no tracking.">
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem;line-height:1.5}label{display:block;margin:.8rem 0 .2rem}input{width:100%;padding:.6rem;font-size:1rem}button{margin-top:1rem;padding:.8rem 1.2rem;font-size:1rem}#out{margin-top:1.2rem;font-size:1.25rem;font-weight:700}.small{font-size:.85rem;color:#555}</style></head><body>
+<h1>Route Pay Reality Calculator</h1>
+<p>The app shows gross. This shows what you actually keep per hour — after gas, vehicle wear, and unpaid time. Free, no signup, nothing leaves your phone.</p>
+<label>Gross pay for the shift/block ($)<input id="gross" type="number" min="0" step="0.01" value="180"></label>
+<label>Hours worked, door to door<input id="hours" type="number" min="0" step="0.25" value="9"></label>
+<label>Miles driven<input id="miles" type="number" min="0" step="1" value="110"></label>
+<label>Gas cost for the shift ($)<input id="gas" type="number" min="0" step="0.01" value="28"></label>
+<label>Vehicle wear per mile ($, tires/oil/repairs — 0.15 is a fair start)<input id="wear" type="number" min="0" step="0.01" value="0.15"></label>
+<button onclick="calc()">Calculate my true $/hr</button>
+<div id="out" aria-live="polite"></div>
+<p class="small">Want the weekly tracker + shift checklists (EN/ES)? See the Delivery Driver Shift Kit. Questions or your numbers to share: <a href="mailto:dewitt3089@hotmail.com?subject=Route%20Pay%20Calculator">dewitt3089@hotmail.com</a></p>
+<p class="small">Disclosure: this page may later contain affiliate links, clearly marked. Today it contains none. Estimate only, not tax or financial advice. By DeWitt Digital &amp; Creative Services.</p>
+<script>function calc(){var g=+gross.value||0,h=+hours.value||0,m=+miles.value||0,gasv=+gas.value||0,w=+wear.value||0;if(h<=0){out.textContent='Enter your hours first.';return}var net=g-gasv-m*w;out.textContent='True pay: $'+(net/h).toFixed(2)+'/hr  (net $'+net.toFixed(2)+' after $'+gasv.toFixed(2)+' gas + $'+(m*w).toFixed(2)+' wear)';}</script>
+</body></html>
